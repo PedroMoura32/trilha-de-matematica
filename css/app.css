@@ -620,7 +620,9 @@ button:focus-visible {
   font-size: clamp(1.3rem, 5vw, 1.8rem);
   font-weight: 700;
   margin: var(--esp-md) 0;
-  line-height: 1.3;
+  line-height: 1.5;
+  white-space: pre-line;
+  letter-spacing: 0.05em;
 }
 
 /* ── Alternativas ── */
