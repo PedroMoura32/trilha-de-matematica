@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FF6B6B">
+  <meta name="description" content="Trilha de Matemática — jornada de módulos para crianças do 2º ano.">
+  <title>Trilha de Matemática</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trilha Mat">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+
+  <!-- Tela amigável de erro: qualquer erro não previsto mostra um jeito de recomeçar,
+       em vez de deixar a criança presa numa tela quebrada. -->
+  <script>
+    (function () {
+      var shown = false;
+      function showFallback() {
+        if (shown) return;
+        if (!document.body) { document.addEventListener('DOMContentLoaded', showFallback); return; }
+        shown = true;
+        var overlay = document.createElement('div');
+        overlay.id = 'error-fallback';
+        overlay.setAttribute('role', 'alertdialog');
+        overlay.setAttribute('style',
+          'position:fixed;inset:0;z-index:99999;background:#FFF8F0;color:#2b2140;' +
+          'display:flex;flex-direction:column;align-items:center;justify-content:center;' +
+          'gap:14px;font-family:system-ui,sans-serif;text-align:center;padding:24px;');
+        var emoji = document.createElement('div');
+        emoji.textContent = '😅';
+        emoji.setAttribute('style', 'font-size:4rem;');
+        var msg = document.createElement('p');
+        msg.textContent = 'Ops! Algo deu errado.';
+        msg.setAttribute('style', 'font-size:1.6rem;font-weight:800;margin:0;');
+        var sub = document.createElement('p');
+        sub.textContent = 'Toque no botão para recomeçar.';
+        sub.setAttribute('style', 'font-size:1.1rem;margin:0;color:#7a6f86;');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Recomeçar 🔁';
+        btn.setAttribute('style',
+          'font:inherit;font-size:1.2rem;font-weight:700;padding:14px 28px;border-radius:16px;' +
+          'border:0;background:#FF6B6B;color:#fff;cursor:pointer;margin-top:8px;');
+        btn.addEventListener('click', function () { location.reload(); });
+        overlay.appendChild(emoji);
+        overlay.appendChild(msg);
+        overlay.appendChild(sub);
+        overlay.appendChild(btn);
+        document.body.appendChild(overlay);
+      }
+      window.addEventListener('error', showFallback);
+      window.addEventListener('unhandledrejection', showFallback);
+    })();
+  </script>
+</head>
+<body>
+  <main id="app">
+
+    <!-- ═══ TELA: TRILHA (home) ═══ -->
+    <section data-view="trilha" aria-label="Trilha de módulos">
+      <header class="cabecalho-trilha">
+        <span class="saudacao">Olá! 👋</span>
+        <div class="estatisticas">
+          <div class="stat-item" aria-label="Estrelas">
+            <span class="stat-icone">⭐</span>
+            <span class="stat-valor" id="total-estrelas">0</span>
+          </div>
+          <div class="stat-item" aria-label="Dias seguidos">
+            <span class="stat-icone">🔥</span>
+            <span class="stat-valor" id="dias-seguidos">0</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="caminho-trilha" role="list" aria-label="Módulos"></div>
+
+      <div class="secao-extras">
+        <h2 class="titulo-extras">Extras</h2>
+        <div class="grade-extras" role="list" aria-label="Módulos extras"></div>
+      </div>
+
+      <button type="button" id="install-btn" class="install-btn" hidden>📲 Instalar app</button>
+    </section>
+
+    <!-- ═══ TELA: LIÇÃO ═══ -->
+    <section data-view="licao" hidden aria-label="Lição">
+      <header class="licao-cabecalho">
+        <!-- Botão voltar adicionado pelo JS (Util.backButton) -->
+        <h1 class="licao-titulo-modulo"></h1>
+      </header>
+      <div class="licao-corpo"></div>
+    </section>
+
+  </main>
+
+  <!-- ═══ FOLHA INFERIOR (bottom sheet) ═══ -->
+  <div id="folha-backdrop" class="folha-backdrop" aria-hidden="true"></div>
+  <div id="folha-inferior" class="folha-inferior" role="dialog" aria-label="Detalhes do módulo">
+    <div class="folha-puxador"></div>
+    <div class="folha-icone"></div>
+    <h2 class="folha-titulo"></h2>
+    <p class="folha-descricao"></p>
+    <span class="folha-chip"></span>
+    <div class="folha-progresso">
+      <div class="barra-progresso">
+        <div class="barra-progresso-preenchida" style="width: 0%"></div>
+      </div>
+    </div>
+    <p class="folha-estrelas"></p>
+    <p class="folha-regra"></p>
+    <button class="btn-primario folha-btn">Começar</button>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Ordem importa: cada arquivo usa os de cima. Sem type="module" (precisa abrir por file://). -->
+  <script src="js/util.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/dados/modulos.js"></script>
+  <script src="js/estado.js"></script>
+  <script src="js/componentes/folha-inferior.js"></script>
+  <script src="js/telas/trilha.js"></script>
+  <script src="js/telas/licao.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

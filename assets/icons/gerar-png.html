@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><title>Gerar ícones PNG</title></head>
+<body style="font-family:sans-serif;padding:2rem;text-align:center">
+<h2>Gerar ícones PNG para o PWA</h2>
+<p>Clique nos botões para baixar cada ícone.</p>
+<div id="resultado" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin:2rem 0"></div>
+<script>
+const tamanhos = [192, 512];
+const container = document.getElementById('resultado');
+for (const t of tamanhos) {
+  fetch('icon-' + t + '.svg').then(r => r.text()).then(svg => {
+    const canvas = document.createElement('canvas');
+    canvas.width = t; canvas.height = t;
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, t, t);
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url; a.download = 'icon-' + t + '.png';
+      a.innerHTML = '<div style="border:1px solid #ccc;padding:1rem;border-radius:8px">'
+        + '<img src="' + url + '" width="96" style="display:block;margin:0 auto 8px"><br>'
+        + 'icon-' + t + '.png<br><small>Clique para baixar</small></div>';
+      container.appendChild(a);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+</script>
+</body></html>

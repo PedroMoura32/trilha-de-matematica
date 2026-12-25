@@ -1,0 +1,96 @@
+:root {
+  /* Tipografia */
+  --font-display: 'Baloo 2', cursive;
+  --font-corpo: 'Nunito', sans-serif;
+  --tamanho-titulo: clamp(1.5rem, 5vw, 2rem);
+  --tamanho-subtitulo: clamp(1.1rem, 3.5vw, 1.4rem);
+  --tamanho-corpo: clamp(0.95rem, 3vw, 1.1rem);
+  --tamanho-pequeno: clamp(0.8rem, 2.5vw, 0.9rem);
+
+  /* Cores dos módulos (código visual fixo) */
+  --cor-numeros: #4A90D9;
+  --cor-soma: #FF6B6B;
+  --cor-partes: #9B59B6;
+  --cor-padroes: #27AE60;
+  --cor-medir: #F5A623;
+  --cor-graficos: #1ABC9C;
+  --cor-formas: #E84393;
+  --cor-mapas: #5C6BC0;
+
+  /* Acento e feedback */
+  --cor-acento: #FF6B6B;
+  --cor-estrela: #FFD700;
+  --cor-sucesso: #27AE60;
+  --cor-erro: #E74C3C;
+
+  /* Neutros — tema claro (quentes, creme) */
+  --cor-fundo: #FFF8F0;
+  --cor-fundo-card: #FFFFFF;
+  --cor-texto: #2D2D2D;
+  --cor-texto-secundario: #6B6B6B;
+  --cor-borda: #E8E0D8;
+  --cor-sombra: rgba(0, 0, 0, 0.08);
+  --cor-sobreposicao: rgba(0, 0, 0, 0.4);
+
+  /* Bloqueado */
+  --cor-bloqueado: #B0B0B0;
+  --cor-fundo-bloqueado: #E0E0E0;
+
+  /* Espaçamento */
+  --esp-xs: 4px;
+  --esp-sm: 8px;
+  --esp-md: 16px;
+  --esp-lg: 24px;
+  --esp-xl: 32px;
+  --esp-xxl: 48px;
+
+  /* Cantos arredondados */
+  --raio-sm: 8px;
+  --raio-md: 12px;
+  --raio-lg: 20px;
+  --raio-xl: 28px;
+  --raio-redondo: 50%;
+
+  /* Toque mínimo (WCAG) */
+  --toque-min: 48px;
+
+  /* Sombras */
+  --sombra-card: 0 2px 8px var(--cor-sombra);
+  --sombra-elevada: 0 4px 16px var(--cor-sombra);
+  --sombra-no: 0 4px 0 rgba(0, 0, 0, 0.12);
+
+  /* Transições */
+  --trans-rapida: 150ms ease;
+  --trans-normal: 300ms ease;
+  --trans-longa: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Tema escuro (automático) ── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --cor-fundo: #1A1A2E;
+    --cor-fundo-card: #16213E;
+    --cor-texto: #F0F0F0;
+    --cor-texto-secundario: #A0A0B0;
+    --cor-borda: #2A2A4A;
+    --cor-sombra: rgba(0, 0, 0, 0.3);
+    --cor-sobreposicao: rgba(0, 0, 0, 0.6);
+    --cor-bloqueado: #555566;
+    --cor-fundo-bloqueado: #2A2A3E;
+    --sombra-no: 0 4px 0 rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* ── Tema escuro (forçado) ── */
+[data-tema="escuro"] {
+  --cor-fundo: #1A1A2E;
+  --cor-fundo-card: #16213E;
+  --cor-texto: #F0F0F0;
+  --cor-texto-secundario: #A0A0B0;
+  --cor-borda: #2A2A4A;
+  --cor-sombra: rgba(0, 0, 0, 0.3);
+  --cor-sobreposicao: rgba(0, 0, 0, 0.6);
+  --cor-bloqueado: #555566;
+  --cor-fundo-bloqueado: #2A2A3E;
+  --sombra-no: 0 4px 0 rgba(0, 0, 0, 0.3);
+}
