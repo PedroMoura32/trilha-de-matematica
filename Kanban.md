@@ -23,10 +23,10 @@
 - ~~R2-03 · Nav: mundos vira HOME, trilha vira sub-view de um mundo~~
 - ~~R2-04 · Adaptar trilha.js para mostrar lições do mundo selecionado (não módulos)~~
 
-### Rodada 3 · Motor de questões
-- R3-01 · Motor genérico: gerar questão, validar resposta, barra 5/5
-- R3-02 · Tela de questão (enunciado, alternativas toque-friendly, feedback visual)
-- R3-03 · Tela de resultado pós-lição (estrelas, celebração, desbloqueio da próxima)
+### ~~Rodada 3 · Motor de questões~~ ✅
+- ~~R3-01 · Motor genérico: gerar questão, validar resposta, barra 5/5~~
+- ~~R3-02 · Tela de questão (enunciado, alternativas toque-friendly, feedback visual)~~
+- ~~R3-03 · Tela de resultado pós-lição (estrelas, celebração, desbloqueio da próxima)~~
 
 ### Rodada 4 · Primeiras lições reais
 - R4-01 · Mundo dos Números: 3 lições (contar, dezena/unidade, comparar)
