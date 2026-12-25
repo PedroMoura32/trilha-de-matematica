@@ -66,10 +66,11 @@
 <body>
   <main id="app">
 
-    <!-- ═══ TELA: TRILHA (home) ═══ -->
-    <section data-view="trilha" aria-label="Trilha de módulos">
-      <header class="cabecalho-trilha">
-        <span class="saudacao">Olá! 👋</span>
+    <!-- ═══ TELA: MUNDOS (home) ═══ -->
+    <section data-view="mundos" aria-label="Seleção de mundos">
+      <div class="estrelas-fundo" aria-hidden="true"></div>
+      <header class="cabecalho-mundos">
+        <span class="saudacao">🚀 Trilha de Matemática</span>
         <div class="estatisticas">
           <div class="stat-item" aria-label="Estrelas">
             <span class="stat-icone">⭐</span>
@@ -81,15 +82,17 @@
           </div>
         </div>
       </header>
-
-      <div class="caminho-trilha" role="list" aria-label="Módulos"></div>
-
-      <div class="secao-extras">
-        <h2 class="titulo-extras">Extras</h2>
-        <div class="grade-extras" role="list" aria-label="Módulos extras"></div>
-      </div>
-
+      <div class="mundos-grid" role="list" aria-label="Mundos"></div>
       <button type="button" id="install-btn" class="install-btn" hidden>📲 Instalar app</button>
+    </section>
+
+    <!-- ═══ TELA: TRILHA (lições de um mundo) ═══ -->
+    <section data-view="trilha" hidden aria-label="Trilha de lições">
+      <header class="trilha-cabecalho">
+        <!-- Botão voltar adicionado pelo JS (Util.backButton) -->
+        <h1 class="trilha-titulo-mundo"></h1>
+      </header>
+      <div class="caminho-trilha" role="list" aria-label="Lições"></div>
     </section>
 
     <!-- ═══ TELA: LIÇÃO ═══ -->
@@ -130,6 +133,7 @@
   <script src="js/dados/modulos.js"></script>
   <script src="js/estado.js"></script>
   <script src="js/componentes/folha-inferior.js"></script>
+  <script src="js/telas/mundos.js"></script>
   <script src="js/telas/trilha.js"></script>
   <script src="js/telas/licao.js"></script>
   <script src="js/app.js"></script>

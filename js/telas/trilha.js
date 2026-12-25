@@ -1,17 +1,20 @@
-/* Tela da trilha — caminho visual de módulos estilo Duolingo. */
+/* Tela da trilha — agora mostra as lições dentro de um mundo. */
 var Trilha = (function () {
   'use strict';
 
   var _container;
+  var _mundoId = null;
   var POSICOES = ['centro', 'esquerda', 'centro', 'direita'];
   var POS_X = { esquerda: 30, centro: 100, direita: 170 };
 
-  function estadoDoNo(modulo) {
+  function preparar(mundoId) { _mundoId = mundoId; }
+
+  function estadoDaLicao(mundoId, licao) {
     var estado = Estado.obter();
-    var prog = estado.progresso[modulo.id];
-    if (prog && prog.concluido) return 'concluido';
-    if (Estado.moduloDesbloqueado(modulo.id)) {
-      return Estado.moduloAtual() === modulo.id ? 'atual' : 'desbloqueado';
+    var prog = estado.mundos[mundoId] && estado.mundos[mundoId].licoes[licao.id];
+    if (prog && prog.concluida) return 'concluido';
+    if (Estado.licaoDesbloqueada(mundoId, licao.id)) {
+      return Estado.licaoAtual(mundoId) === licao.id ? 'atual' : 'desbloqueado';
     }
     return 'bloqueado';
   }
@@ -47,9 +50,10 @@ var Trilha = (function () {
     return svg;
   }
 
-  function criarNo(modulo, indice) {
-    var classe = estadoDoNo(modulo);
-    var prog = Estado.obter().progresso[modulo.id] || {};
+  function criarNo(licao, indice, mundo) {
+    var classe = estadoDaLicao(mundo.id, licao);
+    var estado = Estado.obter();
+    var prog = estado.mundos[mundo.id] && estado.mundos[mundo.id].licoes[licao.id] || {};
     var pos = POSICOES[indice % POSICOES.length];
 
     var div = Util.el('div', {
@@ -57,9 +61,9 @@ var Trilha = (function () {
       'data-pos': pos,
       role: 'button',
       tabindex: '0',
-      'aria-label': modulo.nome + ' — ' + (classe === 'bloqueado' ? 'bloqueado' : classe),
+      'aria-label': licao.nome + ' — ' + (classe === 'bloqueado' ? 'bloqueado' : classe),
     });
-    div.style.setProperty('--cor-modulo', modulo.cor);
+    div.style.setProperty('--cor-modulo', mundo.cor);
     div.style.animationDelay = (indice * 80) + 'ms';
 
     var wrapper = Util.el('div', { class: 'no-circulo-wrapper' });
@@ -74,7 +78,7 @@ var Trilha = (function () {
     } else if (classe === 'bloqueado') {
       circulo.textContent = '🔒';
     } else {
-      circulo.textContent = modulo.icone;
+      circulo.textContent = licao.icone;
     }
 
     wrapper.appendChild(circulo);
@@ -86,17 +90,17 @@ var Trilha = (function () {
       wrapper.appendChild(mascote);
     }
 
-    div.appendChild(Util.el('span', { class: 'no-nome', text: modulo.nome }));
+    div.appendChild(Util.el('span', { class: 'no-nome', text: licao.nome }));
 
     if (classe === 'concluido' && prog.estrelas > 0) {
       div.appendChild(Util.el('span', { class: 'no-estrelas', text: '⭐'.repeat(prog.estrelas) }));
     }
 
-    div.addEventListener('click', function () { aoTocar(modulo, classe, div); });
+    div.addEventListener('click', function () { aoTocar(mundo, licao, classe, div); });
     div.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        aoTocar(modulo, classe, div);
+        aoTocar(mundo, licao, classe, div);
       }
     });
 
@@ -122,63 +126,46 @@ var Trilha = (function () {
     return svg;
   }
 
-  function aoTocar(modulo, classe, el) {
+  function aoTocar(mundo, licao, classe, el) {
     if (classe === 'bloqueado') {
       el.classList.add('tremendo');
       el.addEventListener('animationend', function () { el.classList.remove('tremendo'); }, { once: true });
-      Util.toast('🔒 Termine o módulo anterior primeiro!');
+      Util.toast('🔒 Termine a lição anterior primeiro!');
       return;
     }
 
-    FolhaInferior.abrir(modulo, Estado.obter(), function (mod) {
-      Licao.preparar(mod.id);
-      Nav.show('licao');
-    });
-  }
-
-  function renderizarEstatisticas() {
-    var estado = Estado.obter();
-    var elEstrelas = document.getElementById('total-estrelas');
-    var elOfensiva = document.getElementById('dias-seguidos');
-    if (elEstrelas) elEstrelas.textContent = estado.estrelasTotal;
-    if (elOfensiva) elOfensiva.textContent = estado.ofensiva.dias;
+    FolhaInferior.abrir(
+      { id: licao.id, nome: licao.nome, icone: licao.icone, cor: mundo.cor, corHex: mundo.corHex, descricao: mundo.descricao, bncc: licao.bncc },
+      Estado.obter(),
+      function () {
+        Licao.preparar(mundo.id, licao.id);
+        Nav.show('licao');
+      }
+    );
   }
 
   function renderizar() {
+    var mundo = Modulos.porId(_mundoId);
+    if (!mundo) { Nav.show(Nav.HOME); return; }
+
+    _container.querySelector('.trilha-titulo-mundo').textContent = mundo.nome;
+    _container.style.setProperty('--cor-modulo', mundo.cor);
+
     var caminho = _container.querySelector('.caminho-trilha');
     Util.fill(caminho);
 
-    Modulos.LISTA.forEach(function (modulo, i) {
+    var licoes = mundo.licoes;
+    var estadoMundo = Estado.obter().mundos[mundo.id];
+
+    licoes.forEach(function (licao, i) {
       if (i > 0) {
         var posAnterior = POSICOES[(i - 1) % POSICOES.length];
         var posAtual = POSICOES[i % POSICOES.length];
-        var anteriorConcluido = Estado.obter().progresso[Modulos.LISTA[i - 1].id].concluido;
-        caminho.appendChild(criarConectorSVG(posAnterior, posAtual, anteriorConcluido, i));
+        var anteriorConcluida = estadoMundo.licoes[licoes[i - 1].id].concluida;
+        caminho.appendChild(criarConectorSVG(posAnterior, posAtual, anteriorConcluida, i));
       }
-      caminho.appendChild(criarNo(modulo, i));
+      caminho.appendChild(criarNo(licao, i, mundo));
     });
-
-    var extras = _container.querySelector('.grade-extras');
-    Util.fill(extras);
-    Modulos.EXTRAS.forEach(function (extra) {
-      var card = Util.el('button', {
-        class: 'card-extra',
-        'aria-label': extra.nome,
-      },
-        Util.el('span', { class: 'icone-extra', text: extra.icone }),
-        Util.el('span', { class: 'nome-extra', text: extra.nome })
-      );
-      card.style.setProperty('--cor-modulo', extra.cor);
-      card.addEventListener('click', function () {
-        FolhaInferior.abrir(extra, Estado.obter(), function (mod) {
-          Licao.preparar(mod.id);
-          Nav.show('licao');
-        });
-      });
-      extras.appendChild(card);
-    });
-
-    renderizarEstatisticas();
   }
 
   function montar() {
@@ -186,5 +173,11 @@ var Trilha = (function () {
     renderizar();
   }
 
-  return { montar: montar };
+  function inicializar() {
+    var header = document.querySelector('[data-view="trilha"] .trilha-cabecalho');
+    header.prepend(Util.backButton(function () { Nav.show('mundos'); }));
+    Nav.onBack('trilha', function () { Nav.show('mundos'); });
+  }
+
+  return { preparar: preparar, montar: montar, inicializar: inicializar };
 })();

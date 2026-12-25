@@ -1,4 +1,4 @@
-/* Bottom sheet para detalhes do módulo. */
+/* Bottom sheet para detalhes da lição. */
 var FolhaInferior = (function () {
   'use strict';
 
@@ -18,39 +18,34 @@ var FolhaInferior = (function () {
     _callbackBotao = null;
   }
 
-  function abrir(modulo, estado, aoIniciar) {
+  function abrir(info, estado, aoIniciar) {
     garantirDOM();
     _callbackBotao = aoIniciar;
 
-    var prog = estado.progresso[modulo.id] || {};
-    var estrelas = prog.estrelas || 0;
-    var concluido = prog.concluido || false;
-
-    _folha.querySelector('.folha-icone').textContent = modulo.icone;
-    _folha.querySelector('.folha-titulo').textContent = modulo.nome;
-    _folha.querySelector('.folha-descricao').textContent = modulo.descricao;
+    _folha.querySelector('.folha-icone').textContent = info.icone;
+    _folha.querySelector('.folha-titulo').textContent = info.nome;
+    _folha.querySelector('.folha-descricao').textContent = info.descricao || '';
 
     var chip = _folha.querySelector('.folha-chip');
-    chip.textContent = modulo.bncc;
-    chip.style.setProperty('--cor-modulo', modulo.cor);
+    chip.textContent = info.bncc || '';
+    chip.style.setProperty('--cor-modulo', info.cor);
 
     var barra = _folha.querySelector('.barra-progresso-preenchida');
-    barra.style.width = concluido ? '100%' : '0%';
-    barra.style.background = modulo.cor;
+    barra.style.width = '0%';
+    barra.style.background = info.cor;
 
-    var txtEstrelas = _folha.querySelector('.folha-estrelas');
-    txtEstrelas.textContent = concluido ? ('⭐'.repeat(estrelas) || '—') : '';
+    _folha.querySelector('.folha-estrelas').textContent = '';
 
     _folha.querySelector('.folha-regra').textContent =
-      'Acerte 5 de 5 para abrir o próximo módulo';
+      'Acerte 5 de 5 para abrir a próxima lição';
 
     var btn = _folha.querySelector('.folha-btn');
-    btn.textContent = concluido ? 'Jogar de novo' : 'Começar';
-    btn.style.setProperty('--cor-modulo', modulo.cor);
+    btn.textContent = 'Começar';
+    btn.style.setProperty('--cor-modulo', info.cor);
     btn.onclick = function () {
       var cb = _callbackBotao;
       fechar();
-      if (cb) cb(modulo);
+      if (cb) cb();
     };
 
     _backdrop.classList.add('visivel');

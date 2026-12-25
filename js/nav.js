@@ -6,7 +6,7 @@
 const Nav = (() => {
   'use strict';
 
-  var HOME = 'trilha';
+  var HOME = 'mundos';
   var backActions = {};
   var listeners = [];
   var current = HOME;

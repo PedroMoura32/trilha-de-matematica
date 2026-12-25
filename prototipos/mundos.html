@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protótipo — Seleção de Mundos</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-space: #0b0d1a;
+    --star-color: rgba(255,255,255,0.7);
+    --text: #fff;
+    --text-dim: rgba(255,255,255,0.5);
+    --cor-numeros: #4A90D9;
+    --cor-soma: #FF6B6B;
+    --cor-partes: #9B59B6;
+    --cor-padroes: #F39C12;
+    --cor-medir: #2ECC71;
+    --cor-graficos: #1ABC9C;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg-space);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    perspective: 1200px;
+  }
+
+  /* ===== ESTRELAS DE FUNDO ===== */
+  .stars {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+  }
+  .stars span {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--star-color);
+    animation: twinkle 3s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.3; }
+    100% { opacity: 1; }
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(180deg, var(--bg-space) 60%, transparent);
+  }
+  .header h1 { font-size: 1.3rem; font-weight: 700; }
+  .stats { display: flex; gap: 16px; font-size: 0.95rem; }
+  .stats span { display: flex; align-items: center; gap: 4px; }
+
+  /* ===== CONTAINER DOS MUNDOS ===== */
+  .mundos-container {
+    position: relative; z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 60px;
+    padding: 20px 20px 80px;
+  }
+
+  /* ===== CAMINHO ENTRE MUNDOS (linha curva) ===== */
+  .caminho-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .caminho-svg path {
+    fill: none;
+    stroke: rgba(255,255,255,0.08);
+    stroke-width: 3;
+    stroke-dasharray: 12 8;
+  }
+
+  /* ===== PLANETA ===== */
+  .planeta-wrap {
+    position: relative; z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  .planeta-wrap:hover { transform: scale(1.08); }
+  .planeta-wrap:nth-child(even) { align-self: flex-start; margin-left: 15%; }
+  .planeta-wrap:nth-child(odd) { align-self: flex-end; margin-right: 15%; }
+
+  .planeta {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      inset -20px -10px 30px rgba(0,0,0,0.5),
+      inset 10px 10px 20px rgba(255,255,255,0.15),
+      0 0 40px rgba(var(--glow-rgb), 0.3),
+      0 0 80px rgba(var(--glow-rgb), 0.1);
+    animation: flutuar 4s ease-in-out infinite;
+  }
+  .planeta::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(
+      135deg,
+      rgba(255,255,255,0.3) 0%,
+      transparent 50%
+    );
+    z-index: 2;
+  }
+  .planeta::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      var(--cor) 0%,
+      color-mix(in srgb, var(--cor), #000 30%) 25%,
+      var(--cor) 50%,
+      color-mix(in srgb, var(--cor), #fff 20%) 75%,
+      var(--cor) 100%
+    );
+    z-index: 0;
+    animation: girar 8s linear infinite;
+  }
+
+  /* Textura de superfície */
+  .planeta .textura {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    z-index: 1;
+    opacity: 0.4;
+    animation: girar-textura 12s linear infinite;
+    background-size: 200% 100%;
+  }
+
+  @keyframes girar {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes girar-textura {
+    from { background-position: 0% center; }
+    to { background-position: 200% center; }
+  }
+  @keyframes flutuar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .planeta-wrap:nth-child(2) .planeta { animation-delay: -0.7s; }
+  .planeta-wrap:nth-child(3) .planeta { animation-delay: -1.4s; }
+  .planeta-wrap:nth-child(4) .planeta { animation-delay: -2.1s; }
+  .planeta-wrap:nth-child(5) .planeta { animation-delay: -2.8s; }
+  .planeta-wrap:nth-child(6) .planeta { animation-delay: -3.5s; }
+
+  .planeta .icone {
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    z-index: 3;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  }
+
+  /* Anel (tipo Saturno) para módulo especial */
+  .planeta-wrap.com-anel .planeta::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 180px; height: 40px;
+    margin-left: -90px; margin-top: -20px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.15);
+    transform: rotateX(75deg);
+    z-index: 4;
+    background: none;
+  }
+
+  .planeta-nome {
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .planeta-status {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .planeta-status .estrelas-mini { color: #F1C40F; }
+
+  /* Bloqueado */
+  .planeta-wrap.bloqueado { cursor: not-allowed; }
+  .planeta-wrap.bloqueado .planeta {
+    filter: grayscale(0.8) brightness(0.4);
+  }
+  .planeta-wrap.bloqueado .planeta .icone {
+    font-size: 2rem;
+  }
+  .planeta-wrap.bloqueado .planeta-nome {
+    color: var(--text-dim);
+  }
+
+  /* Atual */
+  .planeta-wrap.atual .planeta {
+    box-shadow:
+      inset -20px -10px 30px rgba(0,0,0,0.5),
+      inset 10px 10px 20px rgba(255,255,255,0.15),
+      0 0 40px rgba(var(--glow-rgb), 0.5),
+      0 0 80px rgba(var(--glow-rgb), 0.25),
+      0 0 120px rgba(var(--glow-rgb), 0.1);
+    animation: flutuar 4s ease-in-out infinite, pulsar-glow 2s ease-in-out infinite;
+  }
+  @keyframes pulsar-glow {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.2); }
+  }
+
+  .badge-atual {
+    position: absolute;
+    top: -8px; right: -8px;
+    background: #FF6B6B;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 10px;
+    z-index: 5;
+    letter-spacing: 0.5px;
+    animation: bounce-badge 2s ease-in-out infinite;
+  }
+  @keyframes bounce-badge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  /* Concluído */
+  .planeta-wrap.concluido .planeta {
+    filter: brightness(0.85);
+  }
+  .planeta-wrap.concluido::after {
+    content: '✓';
+    position: absolute;
+    top: -5px; right: -5px;
+    width: 28px; height: 28px;
+    background: #2ECC71;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(46,204,113,0.4);
+  }
+
+  /* ===== TELA DE LIÇÕES (ao clicar num planeta) ===== */
+  .tela-licoes {
+    position: fixed; inset: 0;
+    background: var(--bg-space);
+    z-index: 100;
+    overflow-y: auto;
+    transform: scale(0.8);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  }
+  .tela-licoes.aberta {
+    transform: scale(1);
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .licoes-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 20px;
+    background: linear-gradient(180deg, var(--bg-space) 60%, transparent);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .btn-voltar-mundo {
+    background: none; border: none; color: #fff; cursor: pointer;
+    font-size: 1.5rem; padding: 4px 8px;
+  }
+  .licoes-header h2 { font-size: 1.2rem; font-weight: 700; }
+
+  .licoes-trilha {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 40px;
+    padding: 30px 20px 80px;
+  }
+
+  .licao-node {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .licao-node:hover { transform: scale(1.1); }
+  .licao-node:nth-child(odd) { align-self: flex-start; margin-left: 25%; }
+  .licao-node:nth-child(even) { align-self: flex-end; margin-right: 25%; }
+
+  .licao-circulo {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    border: 3px solid;
+    position: relative;
+    transition: box-shadow 0.3s;
+  }
+  .licao-circulo.desbloqueada {
+    background: rgba(var(--glow-rgb), 0.15);
+    border-color: var(--cor);
+    box-shadow: 0 0 20px rgba(var(--glow-rgb), 0.2);
+  }
+  .licao-circulo.bloqueada {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.15);
+    filter: grayscale(1) brightness(0.5);
+  }
+  .licao-circulo.concluida {
+    background: rgba(46,204,113,0.15);
+    border-color: #2ECC71;
+  }
+
+  .licao-nome {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    max-width: 120px;
+  }
+
+  /* ===== MASCOTE ===== */
+  .mascote {
+    position: absolute;
+    font-size: 2rem;
+    animation: mascote-pula 2s ease-in-out infinite;
+    z-index: 5;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  }
+  @keyframes mascote-pula {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-6px) rotate(5deg); }
+  }
+
+  /* ===== TRANSIÇÃO DE ZOOM ===== */
+  .mundos-view { transition: opacity 0.3s, transform 0.3s; }
+  .mundos-view.saindo {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+
+  /* ===== RESPONSIVO ===== */
+  @media (min-width: 600px) {
+    .planeta { width: 150px; height: 150px; }
+    .planeta .icone { font-size: 3rem; }
+    .mundos-container { gap: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- ===== TELA DE MUNDOS ===== -->
+<div class="mundos-view" id="mundos-view">
+  <header class="header">
+    <h1>🚀 Trilha de Matemática</h1>
+    <div class="stats">
+      <span>⭐ 9</span>
+      <span>🔥 3</span>
+    </div>
+  </header>
+
+  <div class="mundos-container" id="mundos-container">
+    <!-- Gerado por JS -->
+  </div>
+</div>
+
+<!-- ===== TELA DE LIÇÕES (overlay) ===== -->
+<div class="tela-licoes" id="tela-licoes">
+  <header class="licoes-header">
+    <button class="btn-voltar-mundo" id="btn-voltar-mundo">←</button>
+    <h2 id="licoes-titulo">Mundo</h2>
+  </header>
+  <div class="licoes-trilha" id="licoes-trilha">
+    <!-- Gerado por JS -->
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // Dados dos mundos (6 módulos)
+  var MUNDOS = [
+    {
+      id: 'numeros', nome: 'Mundo dos Números', icone: '🔢',
+      cor: '#4A90D9', glowRgb: '74,144,217', estado: 'concluido',
+      estrelas: 9,
+      licoes: [
+        { nome: 'Contar até 20', icone: '1️⃣', estado: 'concluida' },
+        { nome: 'Dezena e unidade', icone: '🧮', estado: 'concluida' },
+        { nome: 'Comparar quantidades', icone: '⚖️', estado: 'concluida' },
+      ]
+    },
+    {
+      id: 'soma', nome: 'Planeta da Soma', icone: '➕',
+      cor: '#FF6B6B', glowRgb: '255,107,107', estado: 'atual',
+      estrelas: 4,
+      licoes: [
+        { nome: 'Somar até 10', icone: '🍎', estado: 'concluida' },
+        { nome: 'Somar até 20', icone: '🧩', estado: 'atual' },
+        { nome: 'Subtrair até 10', icone: '🔻', estado: 'bloqueada' },
+        { nome: 'Probleminhas', icone: '💭', estado: 'bloqueada' },
+      ]
+    },
+    {
+      id: 'partes', nome: 'Galáxia das Partes', icone: '🍕',
+      cor: '#9B59B6', glowRgb: '155,89,182', estado: 'bloqueado',
+      estrelas: 0,
+      licoes: [
+        { nome: 'Metade e dobro', icone: '✂️', estado: 'bloqueada' },
+        { nome: 'Dividir em grupos', icone: '👥', estado: 'bloqueada' },
+        { nome: 'Multiplicar por 2 e 3', icone: '✖️', estado: 'bloqueada' },
+      ]
+    },
+    {
+      id: 'padroes', nome: 'Nebulosa dos Padrões', icone: '🔷',
+      cor: '#F39C12', glowRgb: '243,156,18', estado: 'bloqueado',
+      estrelas: 0,
+      licoes: [
+        { nome: 'Sequências', icone: '🔁', estado: 'bloqueada' },
+        { nome: 'Padrões geométricos', icone: '🔶', estado: 'bloqueada' },
+      ]
+    },
+    {
+      id: 'medir', nome: 'Estação de Medir', icone: '📏',
+      cor: '#2ECC71', glowRgb: '46,204,113', estado: 'bloqueado',
+      estrelas: 0,
+      licoes: [
+        { nome: 'Comprimento', icone: '📐', estado: 'bloqueada' },
+        { nome: 'Horas e minutos', icone: '🕐', estado: 'bloqueada' },
+        { nome: 'Real e centavos', icone: '💰', estado: 'bloqueada' },
+      ]
+    },
+    {
+      id: 'graficos', nome: 'Observatório dos Gráficos', icone: '📊',
+      cor: '#1ABC9C', glowRgb: '26,188,156', estado: 'bloqueado',
+      estrelas: 0,
+      licoes: [
+        { nome: 'Tabelas', icone: '📋', estado: 'bloqueada' },
+        { nome: 'Gráficos de barras', icone: '📶', estado: 'bloqueada' },
+        { nome: 'Ler gráficos', icone: '🔍', estado: 'bloqueada' },
+      ]
+    },
+  ];
+
+  // Gerar estrelas de fundo
+  var starsEl = document.getElementById('stars');
+  for (var i = 0; i < 120; i++) {
+    var s = document.createElement('span');
+    var size = Math.random() * 2.5 + 0.5;
+    s.style.cssText =
+      'width:' + size + 'px;height:' + size + 'px;' +
+      'left:' + (Math.random() * 100) + '%;' +
+      'top:' + (Math.random() * 100) + '%;' +
+      'animation-delay:' + (Math.random() * 3) + 's;' +
+      'animation-duration:' + (2 + Math.random() * 3) + 's;';
+    starsEl.appendChild(s);
+  }
+
+  // Montar mundos
+  var container = document.getElementById('mundos-container');
+  MUNDOS.forEach(function(m, idx) {
+    var wrap = document.createElement('div');
+    wrap.className = 'planeta-wrap ' + m.estado;
+    wrap.setAttribute('data-mundo', m.id);
+    wrap.style.setProperty('--cor', m.cor);
+    wrap.style.setProperty('--glow-rgb', m.glowRgb);
+
+    var planeta = document.createElement('div');
+    planeta.className = 'planeta';
+    planeta.style.setProperty('--cor', m.cor);
+    planeta.style.setProperty('--glow-rgb', m.glowRgb);
+
+    var textura = document.createElement('div');
+    textura.className = 'textura';
+    textura.style.background =
+      'repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(255,255,255,0.08) 20px, rgba(255,255,255,0.08) 22px)';
+    planeta.appendChild(textura);
+
+    var icone = document.createElement('div');
+    icone.className = 'icone';
+    icone.textContent = m.estado === 'bloqueado' ? '🔒' : m.icone;
+    planeta.appendChild(icone);
+
+    if (m.estado === 'atual') {
+      var badge = document.createElement('div');
+      badge.className = 'badge-atual';
+      badge.textContent = 'EXPLORAR';
+      wrap.appendChild(badge);
+
+      var mascote = document.createElement('div');
+      mascote.className = 'mascote';
+      mascote.textContent = '🦊';
+      mascote.style.cssText = 'right:-40px; top:10px;';
+      wrap.appendChild(mascote);
+    }
+
+    wrap.appendChild(planeta);
+
+    var nome = document.createElement('div');
+    nome.className = 'planeta-nome';
+    nome.textContent = m.nome;
+    wrap.appendChild(nome);
+
+    if (m.estrelas > 0) {
+      var status = document.createElement('div');
+      status.className = 'planeta-status';
+      var estrelasStr = '';
+      for (var j = 0; j < Math.min(m.estrelas, 3); j++) estrelasStr += '⭐';
+      status.innerHTML = '<span class="estrelas-mini">' + estrelasStr + '</span> ' + m.estrelas + ' estrelas';
+      wrap.appendChild(status);
+    }
+
+    wrap.addEventListener('click', function() {
+      if (m.estado === 'bloqueado') {
+        wrap.style.animation = 'none';
+        wrap.offsetHeight;
+        wrap.style.animation = 'tremor 0.4s ease';
+        return;
+      }
+      abrirMundo(m);
+    });
+
+    container.appendChild(wrap);
+  });
+
+  // Abrir mundo → tela de lições
+  var telaLicoes = document.getElementById('tela-licoes');
+  var mundosView = document.getElementById('mundos-view');
+
+  function abrirMundo(mundo) {
+    mundosView.classList.add('saindo');
+    setTimeout(function() {
+      mundosView.style.display = 'none';
+      mundosView.classList.remove('saindo');
+
+      document.getElementById('licoes-titulo').textContent = mundo.nome;
+      var trilha = document.getElementById('licoes-trilha');
+      trilha.innerHTML = '';
+      trilha.style.setProperty('--cor', mundo.cor);
+      trilha.style.setProperty('--glow-rgb', mundo.glowRgb);
+
+      mundo.licoes.forEach(function(lic) {
+        var node = document.createElement('div');
+        node.className = 'licao-node';
+
+        var circ = document.createElement('div');
+        circ.className = 'licao-circulo ' + (lic.estado === 'concluida' ? 'concluida' : lic.estado === 'atual' ? 'desbloqueada' : 'bloqueada');
+        circ.style.setProperty('--cor', mundo.cor);
+        circ.style.setProperty('--glow-rgb', mundo.glowRgb);
+        circ.textContent = lic.icone;
+        node.appendChild(circ);
+
+        var nomeLic = document.createElement('div');
+        nomeLic.className = 'licao-nome';
+        nomeLic.textContent = lic.nome;
+        node.appendChild(nomeLic);
+
+        if (lic.estado === 'concluida') {
+          var check = document.createElement('div');
+          check.style.cssText = 'color:#2ECC71;font-size:0.75rem;font-weight:700;';
+          check.textContent = '⭐⭐⭐';
+          node.appendChild(check);
+        }
+
+        trilha.appendChild(node);
+      });
+
+      telaLicoes.classList.add('aberta');
+    }, 300);
+  }
+
+  document.getElementById('btn-voltar-mundo').addEventListener('click', function() {
+    telaLicoes.classList.remove('aberta');
+    setTimeout(function() {
+      mundosView.style.display = '';
+    }, 300);
+  });
+
+  // Animação tremor para bloqueados
+  var style = document.createElement('style');
+  style.textContent = '@keyframes tremor { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }';
+  document.head.appendChild(style);
+})();
+</script>
+</body>
+</html>

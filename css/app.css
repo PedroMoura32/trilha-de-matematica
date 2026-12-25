@@ -109,18 +109,32 @@ button:focus-visible {
 }
 
 /* ══════════════════════════════════════
-   Cabeçalho da trilha
+   Cabeçalho (mundos e trilha)
    ══════════════════════════════════════ */
-.cabecalho-trilha {
+.cabecalho-mundos {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--cor-fundo);
+  background: linear-gradient(180deg, var(--cor-fundo) 60%, transparent);
   padding: var(--esp-md) var(--esp-lg);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 2px solid var(--cor-borda);
+}
+
+.trilha-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-md);
+  padding: var(--esp-md) var(--esp-lg);
+  background: var(--cor-fundo);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.trilha-titulo-mundo {
+  font-family: var(--font-display);
+  font-size: var(--tamanho-subtitulo);
+  flex: 1;
 }
 
 .saudacao {
@@ -660,6 +674,238 @@ button:focus-visible {
 
 .conector-svg.surgindo path {
   animation: desenhar 0.4s ease both;
+}
+
+/* ══════════════════════════════════════
+   Tela de mundos — planetas 3D
+   ══════════════════════════════════════ */
+[data-view="mundos"] {
+  position: relative;
+  overflow-y: auto;
+}
+
+.estrelas-fundo {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+.mundos-grid {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+  padding: var(--esp-lg) var(--esp-lg) calc(var(--esp-xxl) * 2);
+}
+
+.planeta-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  z-index: 1;
+}
+
+.planeta-wrap:hover { transform: scale(1.06); }
+.planeta-wrap:active:not(.bloqueado) { transform: scale(0.95); }
+
+.planeta-wrap:nth-child(even) { align-self: flex-start; margin-left: 12%; }
+.planeta-wrap:nth-child(odd)  { align-self: flex-end; margin-right: 12%; }
+
+.planeta {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset -18px -8px 25px rgba(0,0,0,0.5),
+    inset 8px 8px 18px rgba(255,255,255,0.12),
+    0 0 30px rgba(var(--glow-rgb, 255,255,255), 0.25);
+  animation: flutuar-planeta 4s ease-in-out infinite;
+}
+
+.planeta::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--cor-planeta) 0%,
+    color-mix(in srgb, var(--cor-planeta) 70%, #000) 25%,
+    var(--cor-planeta) 50%,
+    color-mix(in srgb, var(--cor-planeta) 80%, #fff) 75%,
+    var(--cor-planeta) 100%
+  );
+  z-index: 0;
+  animation: girar-planeta 10s linear infinite;
+}
+
+.planeta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%);
+  z-index: 2;
+}
+
+.planeta-textura {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0.35;
+  animation: girar-textura 14s linear infinite;
+  background: repeating-linear-gradient(
+    90deg, transparent, transparent 18px,
+    rgba(255,255,255,0.08) 18px, rgba(255,255,255,0.08) 20px
+  );
+  background-size: 200% 100%;
+}
+
+.planeta-icone {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  z-index: 3;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+.planeta-nome {
+  font-family: var(--font-display);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+
+.planeta-estrelas {
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+}
+
+/* Animações de cada planeta defasadas */
+.planeta-wrap:nth-child(2) .planeta { animation-delay: -0.7s; }
+.planeta-wrap:nth-child(3) .planeta { animation-delay: -1.4s; }
+.planeta-wrap:nth-child(4) .planeta { animation-delay: -2.1s; }
+.planeta-wrap:nth-child(5) .planeta { animation-delay: -2.8s; }
+.planeta-wrap:nth-child(6) .planeta { animation-delay: -3.5s; }
+
+@keyframes girar-planeta {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes girar-textura {
+  from { background-position: 0% center; }
+  to { background-position: 200% center; }
+}
+
+@keyframes flutuar-planeta {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* Mundo atual — brilho pulsante */
+.planeta-wrap.atual .planeta {
+  box-shadow:
+    inset -18px -8px 25px rgba(0,0,0,0.5),
+    inset 8px 8px 18px rgba(255,255,255,0.12),
+    0 0 40px rgba(var(--glow-rgb), 0.4),
+    0 0 80px rgba(var(--glow-rgb), 0.15);
+  animation: flutuar-planeta 4s ease-in-out infinite, pulsar-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulsar-glow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.15); }
+}
+
+.badge-explorar {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--cor-acento);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 10px;
+  z-index: 5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  animation: bounce-badge 2s ease-in-out infinite;
+}
+
+@keyframes bounce-badge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.mascote-mundo {
+  position: absolute;
+  right: -36px;
+  top: 8px;
+  font-size: 1.8rem;
+  animation: flutuar 3s ease-in-out infinite;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
+  pointer-events: none;
+  z-index: 5;
+}
+
+.check-mundo {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 26px;
+  height: 26px;
+  background: var(--cor-sucesso);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fff;
+  z-index: 5;
+  box-shadow: 0 2px 6px rgba(46,204,113,0.4);
+}
+
+/* Mundo bloqueado */
+.planeta-wrap.bloqueado { cursor: not-allowed; }
+.planeta-wrap.bloqueado .planeta {
+  filter: grayscale(0.8) brightness(0.4);
+}
+.planeta-wrap.bloqueado .planeta-nome {
+  color: var(--cor-texto-secundario);
+}
+
+/* Mundo concluído — leve dimming */
+.planeta-wrap.concluido .planeta {
+  filter: brightness(0.85);
+}
+
+/* Responsivo — planetas maiores em tela larga */
+@media (min-width: 500px) {
+  .planeta { width: 130px; height: 130px; }
+  .planeta-icone { font-size: 2.8rem; }
+  .mundos-grid { gap: 60px; }
 }
 
 /* ══════════════════════════════════════
