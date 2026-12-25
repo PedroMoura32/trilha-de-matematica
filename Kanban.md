@@ -28,10 +28,10 @@
 - ~~R3-02 · Tela de questão (enunciado, alternativas toque-friendly, feedback visual)~~
 - ~~R3-03 · Tela de resultado pós-lição (estrelas, celebração, desbloqueio da próxima)~~
 
-### Rodada 4 · Primeiras lições reais
-- R4-01 · Mundo dos Números: 3 lições (contar, dezena/unidade, comparar)
-- R4-02 · Planeta da Soma: 4 lições (somar até 10, somar até 20, subtrair até 10, probleminhas)
-- R4-03 · Validação pedagógica com professor-matematica
+### ~~Rodada 4 · Primeiras lições reais~~ ✅
+- ~~R4-01 · Mundo dos Números: 3 lições (contar, dezena/unidade, comparar)~~
+- ~~R4-02 · Planeta da Soma: 4 lições (somar até 10, somar até 20, subtrair até 10, probleminhas)~~
+- R4-03 · Validação pedagógica com professor-matematica (pendente)
 
 ### Rodada 5 · Mundos restantes + extras
 - R5-01 · Galáxia das Partes (metade/dobro, dividir, multiplicar)

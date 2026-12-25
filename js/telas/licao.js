@@ -13,36 +13,10 @@ var Licao = (function () {
     _licaoId = licaoId;
   }
 
-  function gerarPlaceholder(licao) {
-    return function () {
-      var a = Math.floor(Math.random() * 10) + 1;
-      var b = Math.floor(Math.random() * 10) + 1;
-      var correto = a + b;
-      var alts = embaralharAlternativas(correto, 2, 20);
-      return {
-        enunciado: 'Quanto é ' + a + ' + ' + b + '?',
-        alternativas: alts.textos,
-        corretaIndex: alts.corretaIndex,
-        dica: a + ' + ' + b + ' = ' + correto,
-      };
-    };
-  }
-
-  function embaralharAlternativas(correto, minVal, maxVal) {
-    var opcoes = [correto];
-    while (opcoes.length < 4) {
-      var distrator = correto + (Math.random() < 0.5 ? 1 : -1) * (Math.floor(Math.random() * 3) + 1);
-      if (distrator < minVal) distrator = correto + Math.floor(Math.random() * 3) + 1;
-      if (distrator > maxVal) distrator = correto - Math.floor(Math.random() * 3) - 1;
-      if (opcoes.indexOf(distrator) === -1 && distrator >= minVal) {
-        opcoes.push(distrator);
-      }
-    }
-    var embaralhado = opcoes.sort(function () { return Math.random() - 0.5; });
-    return {
-      textos: embaralhado.map(String),
-      corretaIndex: embaralhado.indexOf(correto),
-    };
+  function geradorFallback() {
+    var a = QUtil.entre(1, 10);
+    var b = QUtil.entre(1, 10);
+    return QUtil.questaoCalculo(a, b, '+');
   }
 
   function montarBarra(numero, total) {
@@ -161,7 +135,7 @@ var Licao = (function () {
   function iniciarSessao() {
     var licao = Modulos.licaoPorId(_mundoId, _licaoId);
     if (!licao) return;
-    var gerador = gerarPlaceholder(licao);
+    var gerador = Geradores.buscar(_mundoId, _licaoId) || geradorFallback;
     _sessao = MotorQuestoes.criar(gerador, { total: Estado.questoesDominio });
     mostrarQuestao(_sessao.proxima());
   }
