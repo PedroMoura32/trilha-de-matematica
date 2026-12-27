@@ -64,31 +64,39 @@ var GeradoresPadroes = (function () {
 
   // ── Padrões geométricos ──
   var FORMAS = [
-    { emoji: '🔴', nome: 'círculo' },
-    { emoji: '🔵', nome: 'círculo azul' },
-    { emoji: '🟡', nome: 'círculo amarelo' },
-    { emoji: '🔺', nome: 'triângulo' },
-    { emoji: '🟩', nome: 'quadrado verde' },
-    { emoji: '⭐', nome: 'estrela' },
-    { emoji: '💎', nome: 'losango' },
+    { emoji: '🔴', nome: 'círculo vermelho', plural: 'círculos vermelhos', genero: 'm' },
+    { emoji: '🔵', nome: 'círculo azul', plural: 'círculos azuis', genero: 'm' },
+    { emoji: '🟡', nome: 'círculo amarelo', plural: 'círculos amarelos', genero: 'm' },
+    { emoji: '🔺', nome: 'triângulo', plural: 'triângulos', genero: 'm' },
+    { emoji: '🟩', nome: 'quadrado verde', plural: 'quadrados verdes', genero: 'm' },
+    { emoji: '⭐', nome: 'estrela', plural: 'estrelas', genero: 'f' },
   ];
+
+  function sortearFormasDiferentes(n) {
+    var result = [];
+    var usados = {};
+    while (result.length < n) {
+      var f = Q.sortear(FORMAS);
+      if (!usados[f.emoji]) {
+        usados[f.emoji] = true;
+        result.push(f);
+      }
+    }
+    return result;
+  }
 
   function padgeo(indice) {
     var tipo = indice % 3;
 
     if (tipo === 0) {
-      var f1 = Q.sortear(FORMAS);
-      var f2;
-      do { f2 = Q.sortear(FORMAS); } while (f2.emoji === f1.emoji);
-      var f3;
-      do { f3 = Q.sortear(FORMAS); } while (f3.emoji === f1.emoji || f3.emoji === f2.emoji);
-      var f4;
-      do { f4 = Q.sortear(FORMAS); } while (f4.emoji === f1.emoji || f4.emoji === f2.emoji || f4.emoji === f3.emoji);
+      var fs = sortearFormasDiferentes(4);
+      var f1 = fs[0]; var f2 = fs[1]; var f3 = fs[2]; var f4 = fs[3];
       var padrao = [f1.emoji, f2.emoji];
       var visual = '';
       for (var i = 0; i < 5; i++) visual += padrao[i % 2] + ' ';
       var resp = padrao[5 % 2];
-      var opcoes = Q.embaralhar([resp, f3.emoji, f4.emoji, padrao[5 % 2 === 0 ? 1 : 0]]);
+      var errado = padrao[5 % 2 === 0 ? 1 : 0];
+      var opcoes = Q.embaralhar([resp, errado, f3.emoji, f4.emoji]);
       return {
         enunciado: 'Qual vem depois?\n' + visual + '?',
         alternativas: opcoes,
@@ -98,16 +106,13 @@ var GeradoresPadroes = (function () {
     }
 
     if (tipo === 1) {
-      var f1 = Q.sortear(FORMAS);
-      var f2;
-      do { f2 = Q.sortear(FORMAS); } while (f2.emoji === f1.emoji);
-      var f3;
-      do { f3 = Q.sortear(FORMAS); } while (f3.emoji === f1.emoji || f3.emoji === f2.emoji);
+      var fs = sortearFormasDiferentes(4);
+      var f1 = fs[0]; var f2 = fs[1]; var f3 = fs[2]; var f4 = fs[3];
       var padrao = [f1.emoji, f2.emoji, f3.emoji];
       var visual = '';
-      for (var i = 0; i < 5; i++) visual += padrao[i % 3] + ' ';
-      var resp = padrao[5 % 3];
-      var opcoes = Q.embaralhar([f1.emoji, f2.emoji, f3.emoji, Q.sortear(FORMAS).emoji]);
+      for (var i = 0; i < 7; i++) visual += padrao[i % 3] + ' ';
+      var resp = padrao[7 % 3];
+      var opcoes = Q.embaralhar([f1.emoji, f2.emoji, f3.emoji, f4.emoji]);
       return {
         enunciado: 'Qual vem depois?\n' + visual + '?',
         alternativas: opcoes,
@@ -116,29 +121,27 @@ var GeradoresPadroes = (function () {
       };
     }
 
-    var f1 = Q.sortear(FORMAS);
-    var f2;
-    do { f2 = Q.sortear(FORMAS); } while (f2.emoji === f1.emoji);
+    var fs = sortearFormasDiferentes(4);
+    var f1 = fs[0]; var f2 = fs[1];
     var padrao = [f1.emoji, f2.emoji];
-    var total = Q.entre(6, 10);
-    var qtd1 = 0;
-    var qtd2 = 0;
+    var posicaoFalta = Q.entre(2, 5);
+    var total = 7;
     var visual = '';
+    var resp = padrao[posicaoFalta % 2];
     for (var i = 0; i < total; i++) {
-      var forma = padrao[i % 2];
-      visual += forma + ' ';
-      if (forma === f1.emoji) qtd1++;
-      else qtd2++;
+      if (i === posicaoFalta) {
+        visual += '❓ ';
+      } else {
+        visual += padrao[i % 2] + ' ';
+      }
     }
-    var pergunta = Q.entre(0, 1) === 0;
-    var resp = pergunta ? qtd1 : qtd2;
-    var qual = pergunta ? f1 : f2;
-    var alts = Q.montarAlternativas(resp, 1, 10, [pergunta ? qtd2 : qtd1]);
+    var errado = f1.emoji === resp ? f2 : f1;
+    var opcoes = Q.embaralhar([resp, errado.emoji, fs[2].emoji, fs[3].emoji]);
     return {
-      enunciado: 'Quantos ' + qual.emoji + ' tem aqui?\n' + visual,
-      alternativas: alts.textos,
-      corretaIndex: alts.corretaIndex,
-      dica: 'São ' + resp + ' ' + qual.nome,
+      enunciado: 'Qual forma está faltando?\n' + visual,
+      alternativas: opcoes,
+      corretaIndex: opcoes.indexOf(resp),
+      dica: 'O padrão alterna: ' + f1.nome + ', ' + f2.nome,
     };
   }
 
