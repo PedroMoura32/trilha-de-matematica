@@ -1,5 +1,5 @@
-/* Gera os ícones PNG do app (fundo colorido + check branco), sem dependências.
-   Uso: node tools/make-icons.mjs "#FF6B6B"
+/* Gera os ícones PNG do app (fundo colorido + símbolo ÷ branco), sem dependências.
+   Uso: node tools/make-icons.mjs "#2ECC71"
    Cria icons/icon-192.png, icons/icon-512.png e icons/icon-maskable-512.png. */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const hex = (process.argv[2] || '#FF6B6B').replace('#', '');
+const hex = (process.argv[2] || '#2ECC71').replace('#', '');
 const BG = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const FG = [255, 255, 255];
 
@@ -36,8 +36,10 @@ function distToSeg(px, py, ax, ay, bx, by) {
 
 function icon(size, { rounded, scale }) {
   const c = size / 2;
-  const pts = [[-0.22, 0.02], [-0.06, 0.17], [0.23, -0.15]].map(([x, y]) => [c + x * size * scale, c + y * size * scale]);
-  const thick = 0.075 * size * scale;
+  const armLen = 0.18 * size * scale;
+  const thick = 0.065 * size * scale;
+  const dotR = 0.055 * size * scale;
+  const dotOff = 0.15 * size * scale;
   const radius = size * 0.22;
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) {
@@ -50,8 +52,11 @@ function icon(size, { rounded, scale }) {
         const qy = Math.max(radius - py, py - (size - radius), 0);
         bgA = Math.max(0, Math.min(1, radius - Math.hypot(qx, qy) + 0.5));
       }
-      const d = Math.min(distToSeg(px, py, ...pts[0], ...pts[1]), distToSeg(px, py, ...pts[1], ...pts[2]));
-      const fgA = Math.max(0, Math.min(1, thick - d + 0.5));
+      const dBar = distToSeg(px, py, c - armLen, c, c + armLen, c);
+      const dTop = Math.hypot(px - c, py - (c - dotOff));
+      const dBot = Math.hypot(px - c, py - (c + dotOff));
+      const dMin = Math.min(dBar - thick, dTop - dotR, dBot - dotR);
+      const fgA = Math.max(0, Math.min(1, -dMin + 0.5));
       const i = y * (size * 4 + 1) + 1 + x * 4;
       for (let k = 0; k < 3; k++) raw[i + k] = Math.round(BG[k] * (1 - fgA) + FG[k] * fgA);
       raw[i + 3] = Math.round(255 * bgA);

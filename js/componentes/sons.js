@@ -9,6 +9,13 @@ var Sons = (function () {
   function init() {
     try { _ativo = localStorage.getItem(KEY) !== 'off'; }
     catch (_) {}
+    document.addEventListener('pointerdown', desbloquear, { once: true });
+    document.addEventListener('click', desbloquear, { once: true });
+  }
+
+  function desbloquear() {
+    var ctx = contexto();
+    if (ctx && ctx.state === 'suspended') ctx.resume();
   }
 
   function contexto() {
@@ -16,19 +23,19 @@ var Sons = (function () {
       try { _ctx = new (window.AudioContext || window.webkitAudioContext)(); }
       catch (_) { return null; }
     }
-    if (_ctx.state === 'suspended') _ctx.resume();
     return _ctx;
   }
 
   function nota(freq, duracao, tipo, vol) {
     if (!_ativo) return;
     var ctx = contexto();
-    if (!ctx) return;
+    if (!ctx || ctx.state === 'suspended') return;
     var osc = ctx.createOscillator();
     var gain = ctx.createGain();
     osc.type = tipo || 'sine';
     osc.frequency.value = freq;
-    gain.gain.value = vol || 0.15;
+    var v = vol || 0.15;
+    gain.gain.setValueAtTime(v, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duracao);
     osc.connect(gain);
     gain.connect(ctx.destination);

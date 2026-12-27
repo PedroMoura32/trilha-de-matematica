@@ -12,6 +12,11 @@
 
   var button = document.getElementById('install-btn');
   if (!button) return;
+
+  var standalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+  if (standalone) return;
+
   var installPrompt = null;
 
   window.addEventListener('beforeinstallprompt', function (event) {
