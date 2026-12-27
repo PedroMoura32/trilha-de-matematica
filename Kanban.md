@@ -33,12 +33,13 @@
 - ~~R4-02 · Planeta da Soma: 4 lições (somar até 10, somar até 20, subtrair até 10, probleminhas)~~
 - ~~R4-03 · Validação pedagógica com professor-matematica~~
 
-### Rodada 5 · Mundos restantes + extras
-- R5-01 · Galáxia das Partes (metade/dobro, dividir, multiplicar)
-- R5-02 · Nebulosa dos Padrões (sequências, padrões geométricos)
-- R5-03 · Estação de Medir (comprimento, horas, dinheiro)
-- R5-04 · Observatório dos Gráficos (tabelas, barras, interpretar)
+### ~~Rodada 5 · Mundos restantes + extras~~ ✅
+- ~~R5-01 · Galáxia das Partes (metade/dobro, dividir, multiplicar)~~
+- ~~R5-02 · Nebulosa dos Padrões (sequências, padrões geométricos)~~
+- ~~R5-03 · Estação de Medir (comprimento, horas, dinheiro)~~
+- ~~R5-04 · Observatório dos Gráficos (tabelas, barras, interpretar)~~
 - R5-05 · Ilhas extras (Formas, Mapas)
+- R5-06 · Validação pedagógica com professor-matematica (pendente)
 
 ### Rodada 6 · Polimento
 - R6-01 · Celebrações visuais (confetti, animações de conquista ao completar mundo)

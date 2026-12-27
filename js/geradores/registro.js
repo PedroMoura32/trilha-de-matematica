@@ -25,5 +25,20 @@ var Geradores = (function () {
   registrar('soma', 'subtrair10', GeradoresSoma.subtrair10);
   registrar('soma', 'problemas', GeradoresSoma.problemas);
 
+  registrar('partes', 'metade', GeradoresPartes.metade);
+  registrar('partes', 'grupos', GeradoresPartes.grupos);
+  registrar('partes', 'mult23', GeradoresPartes.mult23);
+
+  registrar('padroes', 'sequencias', GeradoresPadroes.sequencias);
+  registrar('padroes', 'padgeo', GeradoresPadroes.padgeo);
+
+  registrar('medir', 'comprimento', GeradoresMedir.comprimento);
+  registrar('medir', 'horas', GeradoresMedir.horas);
+  registrar('medir', 'dinheiro', GeradoresMedir.dinheiro);
+
+  registrar('graficos', 'tabelas', GeradoresGraficos.tabelas);
+  registrar('graficos', 'barras', GeradoresGraficos.barras);
+  registrar('graficos', 'lergrafico', GeradoresGraficos.lergrafico);
+
   return { registrar: registrar, buscar: buscar };
 })();
