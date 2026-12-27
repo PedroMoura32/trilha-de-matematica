@@ -94,6 +94,9 @@ button:focus-visible {
 /* ══════════════════════════════════════
    Botão instalar app
    ══════════════════════════════════════ */
+@media (display-mode: standalone) {
+  .install-btn { display: none !important; }
+}
 .install-btn {
   display: block;
   margin: var(--esp-lg) auto var(--esp-xxl);
