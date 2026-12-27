@@ -41,11 +41,11 @@
 - R5-05 · Ilhas extras (Formas, Mapas)
 - R5-06 · Validação pedagógica com professor-matematica (pendente)
 
-### Rodada 6 · Polimento
-- R6-01 · Celebrações visuais (confetti, animações de conquista ao completar mundo)
-- R6-02 · Painel de acompanhamento do Pedro (erros, tempo, progresso)
-- R6-03 · Som opcional (acerto/erro)
-- R6-04 · GitHub Pages: publicar
+### ~~Rodada 6 · Polimento~~ ✅
+- ~~R6-01 · Celebrações visuais (confetti, animações de conquista ao completar mundo)~~
+- ~~R6-02 · Painel de acompanhamento do Pedro (erros, tempo, progresso)~~
+- ~~R6-03 · Som opcional (acerto/erro)~~
+- ~~R6-04 · GitHub Pages: publicar~~
 
 ## Pendências (não bloqueia)
 - Ícones PNGs: gerados pelo make-icons.mjs (check branco). Trocar por ícone desenhado quando quiser.

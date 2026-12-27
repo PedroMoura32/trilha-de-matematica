@@ -70,6 +70,8 @@ var Licao = (function () {
       }
     });
 
+    if (feedback.correta) Sons.acerto(); else Sons.erro();
+
     var msgFeedback = Util.el('div', {
       class: 'questao-feedback ' + (feedback.correta ? 'certo' : 'errado'),
     },
@@ -108,8 +110,18 @@ var Licao = (function () {
 
     var acoes = Util.el('div', { class: 'resultado-acoes' });
 
+    Painel.registrar(_mundoId, _licaoId, res.acertos, res.total, res.estrelas);
+
     if (res.passou) {
+      var mundoJaConcluido = Estado.mundoConcluido(_mundoId);
       Estado.concluirLicao(_mundoId, _licaoId, res.estrelas);
+
+      if (res.estrelas === 3) Sons.celebracao();
+      if (!mundoJaConcluido && Estado.mundoConcluido(_mundoId)) {
+        Confetti.disparar();
+        Sons.celebracao();
+      }
+
       var btnContinuar = Util.el('button', {
         class: 'btn-primario resultado-btn',
         onclick: function () { Nav.show('trilha'); },
