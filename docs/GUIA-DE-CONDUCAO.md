@@ -88,7 +88,102 @@ aparelho, desinstalar pode apagar os dados do app (o progresso da filha).
   conduzir ela em casa (onde ela trava, o que reforçar). Reabrir e atualizar quando
   puxar dados novos.
 
-## 7. Como manter este guia
+## 7. Funcionalidades já implementadas (histórico)
+
+Registro cronológico do que foi construído, para não reimplementar nem perder
+contexto sobre decisões passadas.
+
+1. **Esqueleto PWA** — estrutura pwa-base (manifest, SW, offline), tela inicial.
+2. **Visão de Mundos** — 6 planetas 3D com CSS, trilha visual, hierarquia
+   mundo→lições. Cores fixas por mundo (Números=azul, Soma=coral, etc.).
+3. **Motor de questões genérico** — `motor-questoes.js` recebe N questões,
+   gerencia acertos, mostra resultado com estrelas. Reutilizado por todos os mundos.
+4. **Geradores de questões** — um arquivo por mundo em `js/geradores/`. Cada
+   gerador produz questões aleatórias respeitando a faixa da lição. Helper
+   `util-questao.js` compartilha lógica de embaralhar, formatar, emojis.
+5. **Validação pedagógica** — agente `professor-matematica` revisou cada mundo.
+   Correções: linguagem infantil, opções de distração plausíveis, contexto
+   concreto (objetos do dia a dia), progressão dentro de cada mundo.
+6. **Polimento (Rodada 6)** — confetti no acerto, sons de acerto/erro (Web Audio),
+   painel de acompanhamento, deploy GitHub Pages, botão instalar PWA.
+7. **Controle parental (4 etapas):**
+   - Etapa 1: log por questão (enunciado, alternativas, resposta, acerto, BNCC).
+   - Etapa 2: dashboard drill-down 3 níveis (geral → mundo → lição com erros).
+   - Etapa 3: exportar relatório JSON para análise externa.
+   - Etapa 4: lua de revisão — satélite no planeta com questões erradas.
+8. **Player de música de fundo** — mini-player dropdown no header com ⏮▶⏭,
+   slider de volume, 3 faixas placeholder, HTML5 Audio API, tolerante a MP3
+   ausente, volume e faixa persistidos em localStorage.
+
+## 8. Lições aprendidas (armadilhas e decisões)
+
+Insights técnicos e de UX acumulados durante o desenvolvimento. Consultar
+antes de mexer nas áreas afetadas — evita repetir erros e revalida escolhas.
+
+### Armadilhas técnicas
+
+- **Web Audio API no mobile** — o `AudioContext` começa no estado `suspended`
+  e só pode ser resumido dentro de um handler de gesto do usuário (`pointerdown`,
+  `click`). Se tentar `play()` fora de um gesto, falha silenciosamente. Solução:
+  `desbloquear()` em `sons.js` no primeiro toque. Além disso, `setValueAtTime()`
+  é obrigatório antes de `exponentialRampToValueAtTime()` — sem isso, Chrome
+  joga exceção.
+
+- **`theme_color` tem dois lugares** — precisa atualizar `manifest.webmanifest`
+  E a `<meta name="theme-color">` no `index.html`. No Android, a barra inferior
+  às vezes cacheia a cor antiga mesmo depois de atualizar. Solução: usar a mesma
+  cor do fundo do app (`#1A1A2E`) em ambos para evitar flash de cor diferente.
+
+- **Animações CSS em elementos clicáveis** — a lua de revisão começou com órbita
+  360° ao redor do planeta. Resultado: o alvo visual não coincide com o hitbox
+  real no mobile, tornando impossível tocar. Solução: posição fixa com flutuação
+  suave (2px), sem deslocamento significativo do toque.
+
+- **`beforeinstallprompt` em modo standalone** — o evento dispara mesmo quando
+  o app já está instalado em alguns devices Android. Solução dupla: detecção JS
+  com `window.matchMedia('(display-mode: standalone)')` + regra CSS
+  `@media (display-mode: standalone) { .install-btn { display: none } }`.
+
+- **Service worker e atualização no aparelho** — o SW usa estratégia "cache
+  primeiro". Mudar arquivos sem incrementar `VERSION` = o usuário nunca vê a
+  mudança. Mesmo com VERSION nova, o app precisa ser fechado e reaberto (às
+  vezes 2×) para o novo SW assumir. Nunca pedir para desinstalar — pode apagar
+  localStorage.
+
+- **Arquivos grandes e PRECACHE** — MP3s de música de fundo (4MB+) não devem
+  entrar no PRECACHE. O download travaria a instalação do SW e gastaria storage
+  do aparelho. O player trata arquivos ausentes pulando silenciosamente.
+
+### Decisões de arquitetura que funcionaram
+
+- **Dados primeiro (data-first)** — salvar dados granulares por questão desde
+  cedo (enunciado, alternativas, resposta do usuário, índice correto) habilitou
+  3 features derivadas sem refatorar: dashboard drill-down, export JSON e lua
+  de revisão. Sempre que possível, salvar mais dados do que o necessário hoje.
+
+- **Lua de revisão não-bloqueante** — a revisão é voluntária, não um portão.
+  A criança pratica erros quando quer, sem ser impedida de avançar. Botão "Já
+  aprendi" respeita a autonomia. Pedagogicamente mais saudável que forçar.
+
+- **Geração de ícones sem dependências** — `tools/make-icons.mjs` gera PNGs
+  programaticamente usando buffers de PNG/zlib puros em Node.js, sem canvas nem
+  sharp. Útil para PWAs vanilla onde não se quer adicionar dependências de build.
+
+- **Um gerador por mundo** — cada mundo tem seu arquivo em `js/geradores/`.
+  Adicionar um mundo novo = adicionar um arquivo + registrar em `registro.js`.
+  Nunca precisa mexer no motor nem nas telas.
+
+- **Efeitos sonoros vs. música** — separados em módulos diferentes (`sons.js`
+  usa Web Audio API para efeitos curtos; `musica.js` usa HTML5 Audio para faixas
+  longas). Controles independentes no header. A criança pode ter música sem
+  efeitos ou vice-versa.
+
+- **Persistência mínima em localStorage** — chaves com prefixo `trilha:` para
+  evitar colisão. Formato simples (JSON). Backup automático em `storage.js` antes
+  de migração de formato. Suficiente para o volume atual (< 500KB). Firebase fica
+  como opção futura se precisar de sync entre dispositivos.
+
+## 9. Como manter este guia
 
 Atualizar quando: fechar uma funcionalidade do backlog, mudar a arquitetura, ou
 surgir um novo insight. Commitar junto com a mudança que ele descreve, para o
