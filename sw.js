@@ -13,7 +13,7 @@
      e aumente VERSION.
    ============================================================ */
 
-var VERSION = 'v16';
+var VERSION = 'v17';
 var CACHE_PREFIX = 'trilha-';
 var CACHE = CACHE_PREFIX + VERSION;
 var CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -41,6 +41,7 @@ var PRECACHE = [
   'js/componentes/folha-inferior.js',
   'js/componentes/confetti.js',
   'js/componentes/sons.js',
+  'js/lua-revisao.js',
   'js/telas/mundos.js',
   'js/telas/trilha.js',
   'js/telas/painel.js',

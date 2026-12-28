@@ -218,6 +218,7 @@ var Painel = (function () {
       if (confirm('Tem certeza? Todo o progresso sera apagado!')) {
         Estado.resetar();
         try { localStorage.removeItem(KEY_LOG); } catch (_) {}
+        LuaRevisao.resetar();
         montar();
         Util.toast('Progresso resetado');
       }

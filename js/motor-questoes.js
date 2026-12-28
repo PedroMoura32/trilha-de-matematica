@@ -90,5 +90,74 @@ var MotorQuestoes = (function () {
     return { proxima: proxima, responder: responder, resultado: resultado };
   }
 
-  return { criar: criar, calcularEstrelas: calcularEstrelas };
+  /**
+   * Cria uma sessao de revisao com questoes prontas (sem gerador).
+   * Nao calcula estrelas — e so pratica de reforco.
+   * @param {Array} questoesProntas — array de { enunciado, alternativas, corretaIndex, dica?, bncc? }
+   */
+  function criarRevisao(questoesProntas) {
+    var total = questoesProntas.length;
+    var questoes = questoesProntas.slice();
+    var respostas = [];
+    var indiceAtual = 0;
+
+    function proxima() {
+      if (indiceAtual >= total) return null;
+      var q = questoes[indiceAtual];
+      return {
+        numero: indiceAtual + 1,
+        total: total,
+        enunciado: q.enunciado,
+        alternativas: q.alternativas,
+        corretaIndex: q.corretaIndex,
+        dica: q.dica || null,
+      };
+    }
+
+    function responder(escolhaIndex) {
+      var q = questoes[indiceAtual];
+      var correta = escolhaIndex === q.corretaIndex;
+      respostas.push({ questao: indiceAtual, escolha: escolhaIndex, correta: correta });
+      indiceAtual++;
+      return {
+        correta: correta,
+        corretaIndex: q.corretaIndex,
+        dica: q.dica || null,
+        acabou: indiceAtual >= total,
+      };
+    }
+
+    function resultado() {
+      var acertos = respostas.filter(function (r) { return r.correta; }).length;
+      var erros = total - acertos;
+
+      var detalhesQuestoes = questoes.map(function (q, i) {
+        var r = respostas[i];
+        return {
+          enunciado: q.enunciado,
+          alternativas: q.alternativas,
+          respostaUsuario: r ? r.escolha : null,
+          corretaIndex: q.corretaIndex,
+          acertou: r ? r.correta : false,
+          dica: q.dica || null,
+          bncc: q.bncc || null,
+        };
+      });
+
+      return {
+        acertos: acertos,
+        erros: erros,
+        total: total,
+        estrelas: 0,
+        passou: true,
+        respostas: respostas,
+        detalhesQuestoes: detalhesQuestoes,
+        revisao: true,
+      };
+    }
+
+    return { proxima: proxima, responder: responder, resultado: resultado };
+  }
+
+  return { criar: criar, criarRevisao: criarRevisao, calcularEstrelas: calcularEstrelas };
 })();

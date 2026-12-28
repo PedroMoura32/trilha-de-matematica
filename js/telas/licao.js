@@ -1,4 +1,5 @@
-/* Tela de lição — exibe questões do motor e tela de resultado. */
+/* Tela de lição — exibe questões do motor e tela de resultado.
+   Suporta modo revisao (lua) com questoes prontas, sem salvar progresso. */
 var Licao = (function () {
   'use strict';
 
@@ -8,9 +9,22 @@ var Licao = (function () {
   var _view, _corpo, _header;
   var _respondendo = false;
 
+  // Modo revisao (lua)
+  var _modoRevisao = false;
+  var _questoesRevisao = null;
+
   function preparar(mundoId, licaoId) {
     _mundoId = mundoId;
     _licaoId = licaoId;
+    _modoRevisao = false;
+    _questoesRevisao = null;
+  }
+
+  function prepararRevisao(mundoId, questoes) {
+    _mundoId = mundoId;
+    _licaoId = null;
+    _modoRevisao = true;
+    _questoesRevisao = questoes;
   }
 
   function geradorFallback() {
@@ -91,6 +105,12 @@ var Licao = (function () {
 
   function mostrarResultado() {
     var res = _sessao.resultado();
+
+    if (res.revisao || _modoRevisao) {
+      mostrarResultadoRevisao(res);
+      return;
+    }
+
     _corpo.classList.add('resultado-ativo');
 
     var emoji = res.estrelas === 3 ? '🎉' : res.estrelas === 2 ? '👏' : res.estrelas === 1 ? '💪' : '😢';
@@ -152,6 +172,55 @@ var Licao = (function () {
     );
   }
 
+  /** Resultado de sessao de revisao — sem estrelas, registra acertadas na lua. */
+  function mostrarResultadoRevisao(res) {
+    _corpo.classList.add('resultado-ativo');
+
+    // Registra questoes acertadas para remover da lua
+    var acertadas = res.detalhesQuestoes.filter(function (q) { return q.acertou; });
+    if (acertadas.length > 0) {
+      var enunciados = acertadas.map(function (q) { return q.enunciado; });
+      LuaRevisao.registrarAcertadas(_mundoId, enunciados);
+    }
+
+    var emoji = res.acertos === res.total ? '🎉' : res.acertos > 0 ? '👏' : '💪';
+    var msg = 'Revisao completa!';
+
+    var placar = Util.el('p', {
+      class: 'resultado-placar',
+      text: 'Voce acertou ' + res.acertos + ' de ' + res.total + '.',
+    });
+
+    var acoes = Util.el('div', { class: 'resultado-acoes' });
+
+    var btnVoltar = Util.el('button', {
+      class: 'btn-primario resultado-btn',
+      onclick: function () {
+        _modoRevisao = false;
+        _questoesRevisao = null;
+        Nav.show('mundos');
+      },
+    }, 'Voltar');
+    acoes.appendChild(btnVoltar);
+
+    if (res.acertos < res.total) {
+      var btnTentar = Util.el('button', {
+        class: 'btn-secundario resultado-btn',
+        onclick: function () { iniciarSessaoRevisao(); },
+      }, 'Tentar de novo');
+      acoes.appendChild(btnTentar);
+    }
+
+    if (res.acertos === res.total) Sons.celebracao();
+
+    Util.fill(_corpo,
+      Util.el('div', { class: 'resultado-emoji', text: emoji }),
+      Util.el('h2', { class: 'resultado-msg', text: msg }),
+      placar,
+      acoes
+    );
+  }
+
   function iniciarSessao() {
     var licao = Modulos.licaoPorId(_mundoId, _licaoId);
     if (!licao) return;
@@ -160,24 +229,53 @@ var Licao = (function () {
     mostrarQuestao(_sessao.proxima());
   }
 
+  function iniciarSessaoRevisao() {
+    if (!_questoesRevisao || _questoesRevisao.length === 0) {
+      Nav.show('mundos');
+      return;
+    }
+    _sessao = MotorQuestoes.criarRevisao(_questoesRevisao);
+    mostrarQuestao(_sessao.proxima());
+  }
+
   function montar() {
+    _view = document.querySelector('[data-view="licao"]');
+    _corpo = _view.querySelector('.licao-corpo');
+
+    if (_modoRevisao) {
+      var mundoRev = Modulos.porId(_mundoId);
+      _view.style.setProperty('--cor-modulo', mundoRev ? mundoRev.cor : 'var(--cor-acento)');
+      _view.querySelector('.licao-titulo-modulo').textContent =
+        '\uD83C\uDF19 Revisao' + (mundoRev ? ' \u2014 ' + mundoRev.nome : '');
+      iniciarSessaoRevisao();
+      return;
+    }
+
     var mundo = Modulos.porId(_mundoId);
     var licao = Modulos.licaoPorId(_mundoId, _licaoId);
     if (!mundo || !licao) { Nav.show('trilha'); return; }
 
-    _view = document.querySelector('[data-view="licao"]');
-    _corpo = _view.querySelector('.licao-corpo');
     _view.style.setProperty('--cor-modulo', mundo.cor);
     _view.querySelector('.licao-titulo-modulo').textContent = licao.nome;
 
     iniciarSessao();
   }
 
-  function inicializar() {
-    var header = document.querySelector('[data-view="licao"] .licao-cabecalho');
-    header.prepend(Util.backButton(function () { Nav.show('trilha'); }));
-    Nav.onBack('licao', function () { Nav.show('trilha'); });
+  function voltarDaLicao() {
+    if (_modoRevisao) {
+      _modoRevisao = false;
+      _questoesRevisao = null;
+      Nav.show('mundos');
+    } else {
+      Nav.show('trilha');
+    }
   }
 
-  return { preparar: preparar, montar: montar, inicializar: inicializar };
+  function inicializar() {
+    var header = document.querySelector('[data-view="licao"] .licao-cabecalho');
+    header.prepend(Util.backButton(function () { voltarDaLicao(); }));
+    Nav.onBack('licao', function () { voltarDaLicao(); });
+  }
+
+  return { preparar: preparar, prepararRevisao: prepararRevisao, montar: montar, inicializar: inicializar };
 })();

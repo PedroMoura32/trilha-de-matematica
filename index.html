@@ -134,6 +134,16 @@
     <button class="btn-primario folha-btn">Começar</button>
   </div>
 
+  <!-- ═══ DIALOG DA LUA DE REVISAO ═══ -->
+  <div id="lua-backdrop" class="folha-backdrop" aria-hidden="true"></div>
+  <div id="lua-dialog" class="folha-inferior lua-dialog" role="dialog" aria-label="Revisao">
+    <div class="folha-puxador"></div>
+    <div class="lua-dialog-icone"></div>
+    <h2 class="lua-dialog-titulo"></h2>
+    <p class="lua-dialog-texto"></p>
+    <div class="lua-dialog-acoes"></div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Ordem importa: cada arquivo usa os de cima. Sem type="module" (precisa abrir por file://). -->
@@ -154,6 +164,7 @@
   <script src="js/componentes/folha-inferior.js"></script>
   <script src="js/componentes/confetti.js"></script>
   <script src="js/componentes/sons.js"></script>
+  <script src="js/lua-revisao.js"></script>
   <script src="js/telas/mundos.js"></script>
   <script src="js/telas/trilha.js"></script>
   <script src="js/telas/painel.js"></script>

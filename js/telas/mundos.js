@@ -1,9 +1,11 @@
-/* Tela de seleção de mundos — planetas 3D com CSS, fundo estrelado. */
+/* Tela de seleção de mundos — planetas 3D com CSS, fundo estrelado.
+   Inclui lua de revisao (satelite) para mundos com questoes erradas. */
 var Mundos = (function () {
   'use strict';
 
   var _container;
   var _estrelasGeradas = false;
+  var MAX_QUESTOES_REVISAO = 5;
 
   function gerarEstrelas() {
     if (_estrelasGeradas) return;
@@ -21,6 +23,75 @@ var Mundos = (function () {
         'animation:twinkle ' + (2 + Math.random() * 3) + 's ease-in-out ' + (Math.random() * 3) + 's infinite alternate;';
       el.appendChild(s);
     }
+  }
+
+  /** Cria o elemento da lua de revisao para um planeta. */
+  function criarLua(mundo, erros, concluida) {
+    var orbita = Util.el('div', {
+      class: 'lua-orbita' + (concluida ? ' lua-orbita--concluida' : ''),
+      'aria-hidden': concluida ? 'true' : 'false',
+    });
+
+    var btn = Util.el('button', {
+      type: 'button',
+      class: 'lua-btn' + (concluida ? ' lua-btn--concluida' : ''),
+      'aria-label': concluida
+        ? 'Revisao concluida'
+        : 'Revisao: ' + erros + ' questao(oes) errada(s)',
+    });
+    btn.textContent = '\uD83C\uDF19'; // moon emoji
+
+    if (!concluida && erros > 0) {
+      var badge = Util.el('span', {
+        class: 'lua-badge',
+        'aria-hidden': 'true',
+        text: String(erros),
+      });
+      btn.appendChild(badge);
+    }
+
+    if (!concluida) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        abrirDialogLua(mundo);
+      });
+    }
+
+    orbita.appendChild(btn);
+    return orbita;
+  }
+
+  /** Abre o dialog de revisao para um mundo. */
+  function abrirDialogLua(mundo) {
+    LuaRevisao.abrirDialog(
+      mundo.id,
+      function onPraticar(questoes) {
+        // Sortear ate MAX_QUESTOES_REVISAO questoes
+        var selecionadas = questoes;
+        if (selecionadas.length > MAX_QUESTOES_REVISAO) {
+          selecionadas = embaralhar(selecionadas).slice(0, MAX_QUESTOES_REVISAO);
+        }
+        Licao.prepararRevisao(mundo.id, selecionadas);
+        Nav.show('licao');
+      },
+      function onAprendi() {
+        LuaRevisao.marcarConcluida(mundo.id);
+        montar(); // re-renderiza para mostrar lua desabilitada
+        Util.toast('Revisao marcada como concluida!');
+      }
+    );
+  }
+
+  /** Embaralha um array (Fisher-Yates). Retorna copia. */
+  function embaralhar(arr) {
+    var copia = arr.slice();
+    for (var i = copia.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copia[i];
+      copia[i] = copia[j];
+      copia[j] = tmp;
+    }
+    return copia;
   }
 
   function criarPlaneta(mundo, indice) {
@@ -65,6 +136,15 @@ var Mundos = (function () {
         class: 'planeta-estrelas',
         text: '⭐ ' + estrelas + '/' + maxEstrelas,
       }));
+    }
+
+    // Lua de revisao — aparece se ha questoes erradas ou se foi marcada como "ja aprendi"
+    if (estado !== 'bloqueado') {
+      var erros = LuaRevisao.contarErros(mundo.id);
+      var concluida = LuaRevisao.luaConcluida(mundo.id);
+      if (erros > 0 || concluida) {
+        wrap.appendChild(criarLua(mundo, erros, concluida));
+      }
     }
 
     wrap.addEventListener('click', function () {
