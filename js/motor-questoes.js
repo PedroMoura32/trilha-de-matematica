@@ -61,6 +61,21 @@ var MotorQuestoes = (function () {
       var acertos = respostas.filter(function (r) { return r.correta; }).length;
       var erros = total - acertos;
       var estrelas = calcularEstrelas(acertos, total);
+
+      // Monta array detalhado: cada questão + resposta da criança
+      var detalhesQuestoes = questoes.map(function (q, i) {
+        var r = respostas[i];
+        return {
+          enunciado: q.enunciado,
+          alternativas: q.alternativas,
+          respostaUsuario: r ? r.escolha : null,
+          corretaIndex: q.corretaIndex,
+          acertou: r ? r.correta : false,
+          dica: q.dica || null,
+          bncc: q.bncc || null,
+        };
+      });
+
       return {
         acertos: acertos,
         erros: erros,
@@ -68,6 +83,7 @@ var MotorQuestoes = (function () {
         estrelas: estrelas,
         passou: estrelas > 0,
         respostas: respostas,
+        detalhesQuestoes: detalhesQuestoes,
       };
     }
 

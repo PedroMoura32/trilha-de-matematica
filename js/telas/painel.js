@@ -5,18 +5,29 @@ var Painel = (function () {
   var KEY_LOG = 'trilha:log';
   var _view, _corpo;
 
-  function registrar(mundoId, licaoId, acertos, total, estrelas) {
+  function registrar(mundoId, licaoId, acertos, total, estrelas, questoes) {
     try {
       var logs = JSON.parse(localStorage.getItem(KEY_LOG) || '[]');
-      logs.push({
+      var entrada = {
         mundo: mundoId,
         licao: licaoId,
         acertos: acertos,
         total: total,
         estrelas: estrelas,
         data: new Date().toISOString(),
-      });
+      };
+      if (questoes) entrada.questoes = questoes;
+      logs.push(entrada);
+
+      // Limite de 500 entradas; detalhes de questao so nas ultimas 100
       if (logs.length > 500) logs = logs.slice(-500);
+      var corte = logs.length - 100;
+      if (corte > 0) {
+        for (var i = 0; i < corte; i++) {
+          delete logs[i].questoes;
+        }
+      }
+
       localStorage.setItem(KEY_LOG, JSON.stringify(logs));
     } catch (_) {}
   }

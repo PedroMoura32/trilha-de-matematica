@@ -110,7 +110,15 @@ var Licao = (function () {
 
     var acoes = Util.el('div', { class: 'resultado-acoes' });
 
-    Painel.registrar(_mundoId, _licaoId, res.acertos, res.total, res.estrelas);
+    // Preenche BNCC da licao nos detalhes de cada questao (quando o gerador nao fornece)
+    var licaoMeta = Modulos.licaoPorId(_mundoId, _licaoId);
+    var bnccLicao = licaoMeta ? licaoMeta.bncc : null;
+    var questoesDetalhadas = res.detalhesQuestoes.map(function (d) {
+      if (!d.bncc && bnccLicao) d.bncc = bnccLicao;
+      return d;
+    });
+
+    Painel.registrar(_mundoId, _licaoId, res.acertos, res.total, res.estrelas, questoesDetalhadas);
 
     if (res.passou) {
       var mundoJaConcluido = Estado.mundoConcluido(_mundoId);
