@@ -147,7 +147,8 @@ var Mundos = (function () {
       }
     }
 
-    wrap.addEventListener('click', function () {
+    wrap.addEventListener('click', function (e) {
+      if (e.target.closest('.lua-orbita')) return;
       if (estado === 'bloqueado') {
         wrap.classList.add('tremendo');
         wrap.addEventListener('animationend', function () { wrap.classList.remove('tremendo'); }, { once: true });
