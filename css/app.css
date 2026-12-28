@@ -1157,6 +1157,13 @@ button:focus-visible {
   margin-top: 2px;
 }
 
+.painel-dica {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-secundario);
+  margin-bottom: var(--esp-sm);
+  font-style: italic;
+}
+
 .painel-mundo {
   display: grid;
   grid-template-columns: auto 1fr auto auto auto;
@@ -1164,6 +1171,37 @@ button:focus-visible {
   gap: var(--esp-sm);
   padding: var(--esp-sm) 0;
   border-bottom: 1px solid var(--cor-borda);
+}
+
+/* Mundo clicavel (botao nativo para acessibilidade) */
+button.painel-mundo--clicavel {
+  grid-template-columns: auto 1fr auto auto auto auto;
+  width: 100%;
+  background: var(--cor-fundo-card);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  padding: var(--esp-md) var(--esp-sm);
+  margin-bottom: var(--esp-sm);
+  cursor: pointer;
+  font: inherit;
+  color: var(--cor-texto);
+  text-align: left;
+  min-height: var(--toque-min);
+  transition: border-color var(--trans-rapida), box-shadow var(--trans-rapida);
+}
+button.painel-mundo--clicavel:active {
+  border-color: var(--cor-acento);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor-acento) 25%, transparent);
+}
+button.painel-mundo--clicavel:focus-visible {
+  outline: 3px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+
+.painel-mundo-seta {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
 }
 
 .painel-mundo-icone { font-size: 1.3rem; }
@@ -1224,6 +1262,239 @@ button:focus-visible {
 .painel-btn-reset {
   color: var(--cor-erro);
   border-color: var(--cor-erro);
+}
+
+/* ── Nivel 2: Licoes dentro de um mundo ── */
+.painel-licao-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: var(--esp-sm);
+  width: 100%;
+  background: var(--cor-fundo-card);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  padding: var(--esp-md) var(--esp-sm);
+  margin-bottom: var(--esp-sm);
+  cursor: pointer;
+  font: inherit;
+  color: var(--cor-texto);
+  text-align: left;
+  min-height: var(--toque-min);
+  transition: border-color var(--trans-rapida), box-shadow var(--trans-rapida);
+}
+.painel-licao-item:active {
+  border-color: var(--cor-acento);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor-acento) 25%, transparent);
+}
+.painel-licao-item:focus-visible {
+  outline: 3px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+
+.painel-licao--com-erros {
+  border-left: 4px solid var(--cor-erro);
+}
+.painel-licao--ok {
+  border-left: 4px solid var(--cor-sucesso);
+}
+.painel-licao--nao-fez {
+  opacity: 0.5;
+  cursor: default;
+}
+.painel-licao--nao-fez:active {
+  border-color: var(--cor-borda);
+  box-shadow: none;
+}
+
+.painel-licao-icone {
+  font-size: 1.4rem;
+}
+.painel-licao-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.painel-licao-nome {
+  font-weight: 700;
+  font-size: var(--tamanho-corpo);
+}
+.painel-licao-estrelas {
+  font-size: var(--tamanho-pequeno);
+  letter-spacing: 1px;
+}
+.painel-licao-estrelas--vazia {
+  color: var(--cor-texto-secundario);
+}
+.painel-licao-melhor {
+  font-weight: 800;
+  font-size: var(--tamanho-corpo);
+  padding: 2px 8px;
+  border-radius: var(--raio-sm);
+}
+.painel-licao-melhor--perfeito {
+  background: color-mix(in srgb, var(--cor-sucesso) 15%, transparent);
+  color: var(--cor-sucesso);
+}
+.painel-licao-melhor--parcial {
+  background: color-mix(in srgb, var(--cor-erro) 12%, transparent);
+  color: var(--cor-erro);
+}
+.painel-licao-melhor--vazia {
+  color: var(--cor-texto-secundario);
+}
+.painel-licao-tent {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-secundario);
+}
+.painel-licao-seta {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+}
+
+/* ── Nivel 3: Questoes erradas ── */
+.painel-msg {
+  color: var(--cor-texto-secundario);
+  font-size: var(--tamanho-corpo);
+  margin-bottom: var(--esp-sm);
+}
+.painel-msg-sub {
+  color: var(--cor-texto-secundario);
+  font-size: var(--tamanho-pequeno);
+  margin-bottom: var(--esp-md);
+}
+.painel-msg-sucesso {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-sm);
+  background: color-mix(in srgb, var(--cor-sucesso) 10%, transparent);
+  color: var(--cor-sucesso);
+  font-weight: 700;
+  font-size: var(--tamanho-corpo);
+  padding: var(--esp-md);
+  border-radius: var(--raio-md);
+  border: 2px solid color-mix(in srgb, var(--cor-sucesso) 25%, transparent);
+}
+.painel-msg-sucesso-icone {
+  font-size: 1.5rem;
+}
+
+.painel-questao {
+  display: flex;
+  gap: var(--esp-md);
+  background: var(--cor-fundo-card);
+  border: 2px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-erro);
+  border-radius: var(--raio-md);
+  padding: var(--esp-md);
+  margin-bottom: var(--esp-md);
+}
+.painel-questao-numero {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--cor-erro) 12%, transparent);
+  color: var(--cor-erro);
+  font-weight: 800;
+  font-size: var(--tamanho-pequeno);
+  border-radius: var(--raio-redondo);
+}
+.painel-questao-corpo {
+  flex: 1;
+  min-width: 0;
+}
+.painel-questao-enunciado {
+  font-weight: 700;
+  font-size: var(--tamanho-corpo);
+  margin-bottom: var(--esp-sm);
+  word-break: break-word;
+}
+.painel-questao-resposta {
+  font-size: var(--tamanho-pequeno);
+  padding: var(--esp-xs) var(--esp-sm);
+  border-radius: var(--raio-sm);
+  margin-bottom: 4px;
+}
+.painel-questao-resposta--errada {
+  background: color-mix(in srgb, var(--cor-erro) 10%, transparent);
+  color: var(--cor-erro);
+}
+.painel-questao-resposta--correta {
+  background: color-mix(in srgb, var(--cor-sucesso) 10%, transparent);
+  color: var(--cor-sucesso);
+}
+.painel-questao-label {
+  font-weight: 600;
+}
+.painel-questao-valor {
+  font-weight: 800;
+}
+.painel-questao-dica {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-secundario);
+  margin-top: var(--esp-xs);
+  font-style: italic;
+}
+.painel-questao-dica-label {
+  font-weight: 600;
+}
+
+.painel-chip-bncc {
+  display: inline-block;
+  font-size: var(--tamanho-pequeno);
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-acento) 12%, transparent);
+  color: var(--cor-acento);
+}
+.painel-chip-bncc--sm {
+  font-size: 0.7rem;
+  margin-top: var(--esp-xs);
+}
+.painel-bncc {
+  margin-bottom: var(--esp-sm);
+}
+
+/* Acertadas (details/summary) */
+.painel-acertadas {
+  margin-top: var(--esp-md);
+}
+.painel-acertadas-resumo {
+  font-size: var(--tamanho-pequeno);
+  font-weight: 600;
+  color: var(--cor-sucesso);
+  cursor: pointer;
+  padding: var(--esp-sm);
+  border-radius: var(--raio-sm);
+  min-height: var(--toque-min);
+  display: flex;
+  align-items: center;
+}
+.painel-acertadas-resumo:focus-visible {
+  outline: 3px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+.painel-acertadas-lista {
+  margin-top: var(--esp-sm);
+}
+.painel-acertada-item {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-secundario);
+  padding: var(--esp-xs) var(--esp-sm);
+  border-bottom: 1px solid var(--cor-borda);
+}
+.painel-acertada-check {
+  color: var(--cor-sucesso);
+  font-weight: 800;
+}
+
+.painel-log-item--atual {
+  border: 2px solid var(--cor-acento);
 }
 
 /* ══════════════════════════════════════
