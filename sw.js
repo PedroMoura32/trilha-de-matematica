@@ -13,7 +13,7 @@
      e aumente VERSION.
    ============================================================ */
 
-var VERSION = 'v15';
+var VERSION = 'v16';
 var CACHE_PREFIX = 'trilha-';
 var CACHE = CACHE_PREFIX + VERSION;
 var CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;

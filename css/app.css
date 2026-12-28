@@ -1257,6 +1257,54 @@ button.painel-mundo--clicavel:focus-visible {
 .painel-log-estrelas { letter-spacing: 1px; }
 .painel-log-data { color: var(--cor-texto-secundario); font-size: 0.75rem; }
 
+/* ── Botao exportar relatorio ── */
+.painel-exportar {
+  text-align: center;
+  margin-top: var(--esp-lg);
+}
+.painel-btn-exportar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-sm);
+  border-color: var(--cor-acento);
+  color: var(--cor-acento);
+}
+.painel-btn-exportar-icone {
+  font-size: 1.1rem;
+}
+.painel-exportar-dica {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-secundario);
+  margin-top: var(--esp-xs);
+  font-style: italic;
+}
+.painel-export-fallback {
+  margin-top: var(--esp-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-sm);
+}
+.painel-export-fallback-msg {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-secundario);
+}
+.painel-export-fallback-ta {
+  width: 100%;
+  font-family: monospace;
+  font-size: 0.75rem;
+  padding: var(--esp-sm);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-fundo-card);
+  color: var(--cor-texto);
+  resize: vertical;
+}
+.painel-export-fallback-fechar {
+  align-self: flex-end;
+}
+
 .painel-reset { text-align: center; margin-top: var(--esp-xl); }
 
 .painel-btn-reset {

@@ -198,6 +198,14 @@ var Painel = (function () {
       html += '</div></div>';
     }
 
+    // Botao exportar relatorio
+    html += '<div class="painel-secao painel-exportar">';
+    html += '<button class="btn-secundario painel-btn-exportar" id="btn-exportar-relatorio" type="button">';
+    html += '<span class="painel-btn-exportar-icone" aria-hidden="true">&#128203;</span> Exportar relatorio';
+    html += '</button>';
+    html += '<p class="painel-exportar-dica">Copia os dados para colar no Claude e pedir analise pedagogica.</p>';
+    html += '</div>';
+
     // Botao resetar
     html += '<div class="painel-secao painel-reset">';
     html += '<button class="btn-secundario painel-btn-reset" id="btn-reset-progresso">Resetar todo o progresso</button>';
@@ -213,6 +221,11 @@ var Painel = (function () {
         montar();
         Util.toast('Progresso resetado');
       }
+    });
+
+    // Exportar relatorio
+    _corpo.querySelector('#btn-exportar-relatorio').addEventListener('click', function () {
+      copiarRelatorio();
     });
 
     // Drill-down: clique em mundo
@@ -496,6 +509,179 @@ var Painel = (function () {
 
     _corpo.innerHTML = html;
     _corpo.scrollTop = 0;
+  }
+
+  /* ── Exportar relatorio JSON para colar no Claude ── */
+
+  /** Monta o objeto JSON estruturado com desempenho da crianca. */
+  function gerarRelatorio() {
+    var estado = Estado.obter();
+    var logs = obterLogs();
+
+    // Resumo geral
+    var totalAcertos = 0;
+    var totalQuestoes = 0;
+    logs.forEach(function (l) {
+      totalAcertos += l.acertos;
+      totalQuestoes += l.total;
+    });
+    var taxa = totalQuestoes > 0 ? Math.round((totalAcertos / totalQuestoes) * 100) : 0;
+
+    var maxEstrelas = 0;
+    Modulos.LISTA.forEach(function (m) { maxEstrelas += m.licoes.length * 3; });
+
+    var relatorio = {
+      app: 'Trilha de Matematica',
+      exportadoEm: new Date().toISOString().replace(/\.\d+Z$/, ''),
+      resumoGeral: {
+        estrelasConquistadas: estado.estrelasTotal,
+        estrelasTotal: maxEstrelas,
+        tentativasTotal: logs.length,
+        taxaAcertoGeral: taxa
+      },
+      mundos: []
+    };
+
+    Modulos.LISTA.forEach(function (m) {
+      var logsMundo = logsPorMundo(logs, m.id);
+      if (logsMundo.length === 0) return; // pula mundos sem tentativa
+
+      var mundoObj = {
+        id: m.id,
+        nome: m.nome,
+        estrelas: Estado.estrelasDoMundo(m.id),
+        estrelasMax: m.licoes.length * 3,
+        licoes: []
+      };
+
+      m.licoes.forEach(function (licDef) {
+        var logsL = logsPorLicao(logs, m.id, licDef.id);
+        if (logsL.length === 0) return; // pula licoes sem tentativa
+
+        var melhor = melhorResultado(logsL);
+        var licEstado = estado.mundos[m.id] && estado.mundos[m.id].licoes[licDef.id];
+        var estrelas = licEstado ? licEstado.estrelas : 0;
+
+        var licObj = {
+          id: licDef.id,
+          nome: licDef.nome,
+          bncc: licDef.bncc || '',
+          melhorResultado: {
+            acertos: melhor.acertos,
+            total: melhor.total,
+            estrelas: estrelas
+          },
+          tentativas: logsL.length
+        };
+
+        // Questoes erradas da ultima tentativa que tem dados de questao
+        var ultimaComQuestoes = null;
+        for (var i = logsL.length - 1; i >= 0; i--) {
+          if (logsL[i].questoes && logsL[i].questoes.length > 0) {
+            ultimaComQuestoes = logsL[i];
+            break;
+          }
+        }
+        if (ultimaComQuestoes && ultimaComQuestoes.questoes) {
+          var erradas = ultimaComQuestoes.questoes.filter(function (q) { return !q.acertou; });
+          if (erradas.length > 0) {
+            licObj.questoesErradas = erradas.map(function (q) {
+              var respostaUser = q.alternativas && q.respostaUsuario != null
+                ? String(q.alternativas[q.respostaUsuario]) : '?';
+              var respostaCorreta = q.alternativas && q.corretaIndex != null
+                ? String(q.alternativas[q.corretaIndex]) : '?';
+              var item = {
+                enunciado: q.enunciado,
+                respostaCrianca: respostaUser,
+                respostaCorreta: respostaCorreta
+              };
+              if (q.bncc) item.bncc = q.bncc;
+              return item;
+            });
+          }
+        }
+
+        mundoObj.licoes.push(licObj);
+      });
+
+      if (mundoObj.licoes.length > 0) {
+        relatorio.mundos.push(mundoObj);
+      }
+    });
+
+    return relatorio;
+  }
+
+  /** Copia o relatorio para o clipboard; fallback com textarea se falhar. */
+  function copiarRelatorio() {
+    var relatorio = gerarRelatorio();
+
+    if (relatorio.mundos.length === 0) {
+      Util.toast('Nenhum dado para exportar ainda.');
+      return;
+    }
+
+    var json = JSON.stringify(relatorio, null, 2);
+
+    // Tenta clipboard moderno
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(function () {
+        Util.toast('Relatorio copiado! Cole no Claude para analise.');
+      }).catch(function () {
+        mostrarFallbackCopia(json);
+      });
+      return;
+    }
+
+    // Fallback: execCommand
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = json;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (_) {}
+
+    if (ok) {
+      Util.toast('Relatorio copiado! Cole no Claude para analise.');
+    } else {
+      mostrarFallbackCopia(json);
+    }
+  }
+
+  /** Mostra textarea com o JSON para copia manual. */
+  function mostrarFallbackCopia(json) {
+    // Remove fallback anterior se houver
+    var antigo = _corpo.querySelector('.painel-export-fallback');
+    if (antigo) antigo.remove();
+
+    var container = document.createElement('div');
+    container.className = 'painel-export-fallback';
+    container.innerHTML =
+      '<p class="painel-export-fallback-msg">Nao foi possivel copiar automaticamente. Selecione o texto abaixo e copie manualmente:</p>' +
+      '<textarea class="painel-export-fallback-ta" readonly rows="8"></textarea>' +
+      '<button type="button" class="btn-secundario painel-export-fallback-fechar">Fechar</button>';
+
+    var ta = container.querySelector('textarea');
+    ta.value = json;
+
+    container.querySelector('.painel-export-fallback-fechar').addEventListener('click', function () {
+      container.remove();
+    });
+
+    // Insere logo apos o botao de exportar
+    var btnExport = _corpo.querySelector('#btn-exportar-relatorio');
+    if (btnExport && btnExport.parentNode) {
+      btnExport.parentNode.insertBefore(container, btnExport.nextSibling);
+    } else {
+      _corpo.appendChild(container);
+    }
+
+    ta.focus();
+    ta.select();
   }
 
   /* ── Helpers de UI ── */
