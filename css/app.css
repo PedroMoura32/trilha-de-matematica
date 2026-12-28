@@ -1664,6 +1664,149 @@ button.painel-mundo--clicavel:focus-visible {
 }
 
 /* ══════════════════════════════════════
+   Mini-player de musica de fundo
+   ══════════════════════════════════════ */
+.mini-player {
+  position: absolute;
+  top: 100%;
+  right: var(--esp-md);
+  z-index: 20;
+  background: color-mix(in srgb, var(--cor-fundo-card) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-lg);
+  padding: var(--esp-md);
+  min-width: 220px;
+  max-width: 280px;
+  box-shadow: var(--sombra-elevada);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity var(--trans-normal), transform var(--trans-normal);
+  pointer-events: none;
+}
+
+.mini-player.visivel {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.mini-player-faixa {
+  font-family: var(--font-display);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 700;
+  color: var(--cor-texto);
+  text-align: center;
+  margin-bottom: var(--esp-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-player-controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-sm);
+  margin-bottom: var(--esp-sm);
+}
+
+.mini-player-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+  border-radius: var(--raio-redondo);
+  background: var(--cor-fundo);
+  border: 2px solid var(--cor-borda);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cor-texto);
+  transition: background var(--trans-rapida), border-color var(--trans-rapida);
+}
+
+.mini-player-btn:active {
+  background: var(--cor-borda);
+}
+
+.mini-player-btn--play {
+  width: 52px;
+  height: 52px;
+  font-size: 1.4rem;
+  background: var(--cor-acento);
+  color: #fff;
+  border-color: var(--cor-acento);
+}
+
+.mini-player-btn--play:active {
+  background: color-mix(in srgb, var(--cor-acento) 80%, #000);
+}
+
+.mini-player-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-sm);
+}
+
+.mini-player-volume-label {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.mini-player-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: var(--cor-borda);
+  border-radius: 3px;
+  outline: none;
+  min-width: 0;
+}
+
+.mini-player-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--raio-redondo);
+  background: var(--cor-acento);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.mini-player-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--raio-redondo);
+  background: var(--cor-acento);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.mini-player-slider:focus-visible {
+  outline: 3px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+
+.mini-player-volume-valor {
+  font-family: var(--font-display);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+  min-width: 36px;
+  text-align: right;
+}
+
+/* Botao de musica ativo — cor de destaque */
+#btn-musica.ativo {
+  color: var(--cor-acento);
+}
+
+/* ══════════════════════════════════════
    Reduzir movimento
    ══════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {

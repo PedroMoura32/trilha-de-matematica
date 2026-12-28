@@ -1,0 +1,11 @@
+Coloque aqui os arquivos MP3 de musica de fundo:
+
+  faixa-1.mp3   (Melodia Espacial)
+  faixa-2.mp3   (Viagem Estelar)
+  faixa-3.mp3   (Nebulosa Tranquila)
+
+Dicas:
+- Musicas calmas e instrumentais funcionam melhor para concentracao.
+- O volume padrao do player e 30%, entao nao precisa se preocupar
+  com musicas muito altas.
+- Se quiser adicionar mais faixas, edite a lista em js/componentes/musica.js.
