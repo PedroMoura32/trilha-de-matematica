@@ -6,6 +6,10 @@ até problemas e gráficos, alinhado à BNCC.
 
 > **Leia `docs/PLANO-DO-PROJETO.md` no início de cada trabalho novo.** Ele tem a visão
 > completa, o currículo por módulo, a descrição das telas já prototipadas e o roteiro.
+>
+> **Leia também `docs/GUIA-DE-CONDUCAO.md`** — documento vivo com estado atual, regras
+> de release, proteção do progresso e backlog de ideias. Mantenha-o atualizado a cada
+> funcionalidade fechada ou mudança de arquitetura.
 
 ---
 
@@ -30,6 +34,14 @@ Detalhes na seção "Protocolo de otimização" abaixo.
   funciona offline (service worker), tema claro e escuro.
 - **Pedagogia primeiro.** Cada acerto/erro ensina visualmente o *porquê*, não só
   "certo/errado". Objetivo de longo prazo: formar uma pensadora com raciocínio de exatas.
+
+## Regra de release (seguir SEMPRE a cada deploy)
+
+1. **Aumentar a `VERSION`** no `sw.js` sempre que modificar qualquer arquivo servido.
+2. **Adicionar ao `PRECACHE`** todo arquivo novo que o app carregue (JS, CSS, imagens).
+3. Arquivos grandes ou opcionais (MP3s de música, por exemplo) **não** entram no PRECACHE.
+
+Sem isso o app instalado não atualiza. Detalhes completos em `docs/GUIA-DE-CONDUCAO.md` §3.
 
 ## Convenções de código
 
