@@ -188,5 +188,3 @@ antes de mexer nas áreas afetadas — evita repetir erros e revalida escolhas.
 Atualizar quando: fechar uma funcionalidade do backlog, mudar a arquitetura, ou
 surgir um novo insight. Commitar junto com a mudança que ele descreve, para o
 guia e o código andarem juntos.
-
-teste
